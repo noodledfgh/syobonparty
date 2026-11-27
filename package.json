@@ -1,8 +1,8 @@
 {
   "name": "syobon-party-online",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
-  "description": "Syobon Party online multiplayer with pixel-art rooms and in-game chat",
+  "description": "Syobon Party online multiplayer with in-game title and room selection screens",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
