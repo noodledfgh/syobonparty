@@ -60,31 +60,102 @@ p{margin:5px 8px;font-family:SyobonPixel,monospace;font-size:13px;line-height:1.
 .chatBubble:after{content:"";position:absolute;left:6px;bottom:-9px;width:9px;height:10px;background:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAARCAYAAADtyJ2fAAAAOklEQVR42mNkYGD4z4AF/P+PVRgOmBjIBIx45P7js5lsG+mvkZEINVj9Osz8iNWvw9SPKH4l20ayAQDaWxELurn5jQAAAABJRU5ErkJggg==\') center/100% 100% no-repeat;image-rendering:pixelated}
 #onlineHint{display:none}
 @media(max-width:620px){#onlinePanel{padding:9px 7px 8px}#onlinePanel .onlineHead{font-size:16px}#onlineGrid{grid-template-columns:1fr;gap:12px}#onlinePanel .onlineBox+ .onlineBox{padding-top:8px;border-top:1px solid var(--line)}#onlinePanel .onlineActions{gap:7px}#onlinePanel button{font-size:12px}#chatForm button{min-width:52px}#roomRoster{gap:10px}#chatOverlay{width:min(62%,300px);top:88px;left:5px}#chatMessages{max-height:110px}.chatBubble{font-size:9px}}
-</style></head><body>
+</style>
+<style id="syobon-v13-visuals">
+#onlinePanel{width:min(960px,calc(100% - 16px));margin:0 auto;padding:9px 14px 10px;background:#000;color:#fff;text-align:left;font-family:SyobonPixel,monospace}
+#onlinePanel *{box-sizing:border-box}
+#onlinePanel .onlineHead{display:flex;justify-content:center;align-items:center;gap:20px;min-height:112px;margin:0 0 8px;padding:2px 0 9px;border-bottom:1px solid #555;position:relative}
+#onlineLogo{display:block;width:min(230px,52vw);height:auto;max-height:110px;object-fit:contain;image-rendering:pixelated}
+.onlineBadgeBlock{position:absolute;right:0;bottom:12px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.onlineWord{color:#ff8200;font-size:12px;letter-spacing:.12em}
+#netBadge{color:#aaa;font-size:10px;white-space:nowrap;letter-spacing:.03em}
+#netBadge.online{color:#fff}
+#onlineGrid{display:grid;grid-template-columns:minmax(230px,.9fr) minmax(250px,1.1fr);gap:28px;padding:3px 0 4px}
+#onlinePanel .onlineBox{min-width:0;padding:0}
+#onlinePanel .sectionTitle{display:block;margin:0 0 7px;color:#ff8200;font-size:14px;letter-spacing:.06em}
+#onlinePanel button{min-height:27px;padding:3px 6px;background:transparent;color:#fff;border:0;border-bottom:1px solid #555;border-radius:0;font:inherit;font-size:12px;text-align:left;cursor:pointer}
+#onlinePanel button:hover:not(:disabled){color:#ff8200;border-color:#ff8200}
+#onlinePanel button:disabled{opacity:.35;cursor:default}
+#onlinePanel input{min-width:0;width:100%;height:29px;padding:4px 7px;background:#000;color:#fff;border:1px solid #888;border-radius:0;font:inherit;font-size:12px;outline:none}
+#onlinePanel input:focus{border-color:#ff8200}
+#onlinePanel input::placeholder{color:#777;opacity:1}
+#onlinePanel .onlineActions{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 7px}
+#onlinePanel .spriteAction{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:78px;padding:0 4px 4px;border:0}
+#onlinePanel .spriteAction img{display:block;width:auto;height:30px;max-width:110px;object-fit:contain;image-rendering:pixelated}
+#onlinePanel .spriteAction span{color:#fff;font-size:10px;letter-spacing:.08em}
+#onlineJoin{display:flex;gap:8px;align-items:center;max-width:310px;margin-top:8px}
+#onlineJoin input{flex:1;text-transform:uppercase;letter-spacing:.1em}
+#onlinePanel .spriteJoin{display:flex;align-items:center;justify-content:center;min-width:58px;padding:0 5px;border:0}
+#onlinePanel .spriteJoin img{height:28px;width:auto;image-rendering:pixelated}
+.roomsHeader{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#roomList{display:grid;gap:1px;max-height:128px;overflow:auto;margin-top:1px}
+#roomList .emptyRooms{color:#999;font-size:11px;padding:5px 0}
+#roomList button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:25px;padding:3px 4px;text-align:left}
+#roomList button span:last-child{color:#aaa;white-space:nowrap}
+#netStatus{min-height:20px;margin-top:5px;padding:5px 0 0;border-top:1px solid #383838;color:#bcbcbc;font-size:10px;line-height:1.4;letter-spacing:.02em}
+#roomInfo{display:none;margin-top:8px;padding:8px 0 0;border-top:1px solid #555;font-size:12px}
+#roomInfo.visible{display:block}
+#roomTop{display:flex;align-items:center;gap:10px;min-height:27px}
+.roomCaption,.rosterCaption{color:#fff;font-size:12px;letter-spacing:.06em}
+#roomCodeDisplay{display:inline-block;font-size:16px;letter-spacing:.08em;color:#ff8200;white-space:nowrap;line-height:1.4}
+#yourPlayer{color:#fff;font-size:12px;margin-left:2px}#yourPlayer::before{content:'YOU: ';color:#888}
+#leaveRoom{margin-left:auto;min-width:55px;text-align:center}
+.rosterCaption{margin:5px 0 4px;color:#ff8200;font-size:10px}
+#roomRoster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;min-height:44px;margin:0;color:#ccc}
+.rosterPlayer{display:grid;grid-template-columns:25px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:5px;min-width:0;padding:4px;border:1px solid #333;color:#fff}
+.rosterPlayer img{grid-row:1 / span 2;width:24px;height:23px;object-fit:contain;image-rendering:pixelated}
+.rosterPlayer .rosterName{font-size:11px;line-height:1.1}
+.rosterPlayer .rosterState{font-size:9px;color:#aaa;line-height:1.1}
+.rosterPlayer.p2 .rosterName{color:#aaa}.rosterPlayer.p3 .rosterName{color:#ff9a22}.rosterPlayer.empty{opacity:.42}
+#roomChat{margin-top:8px;padding-top:7px;border-top:1px dashed #555}
+#chatTitle{margin-bottom:4px;color:#ff8200;font-size:10px;letter-spacing:.04em}
+#chatForm{display:flex;gap:8px;align-items:center;margin-top:4px}
+#chatInput{flex:1;min-width:0}
+#chatForm button{min-width:55px;text-align:center}
+#onlineHint{display:none}
+@media(max-width:620px){
+ #onlinePanel{padding:7px 7px 8px}
+ #onlinePanel .onlineHead{min-height:88px}
+ #onlineLogo{width:min(180px,54vw);max-height:86px}
+ .onlineBadgeBlock{bottom:8px}
+ #onlineGrid{grid-template-columns:1fr;gap:12px}
+ #onlinePanel .onlineBox+.onlineBox{padding-top:8px;border-top:1px solid #333}
+ #roomRoster{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #roomTop{gap:7px}
+ #roomCodeDisplay{font-size:14px}
+ #onlinePanel .spriteAction img{height:26px}
+}
+</style>
+
+</head><body>
 
 <div id="onlinePanel">
- <div class="onlineHead"><div id="onlineBrand"><span class="brandOrange">SYOBON</span><span class="brandBlue">PARTY</span><span>/ ONLINE</span></div><span id="netBadge">DISCONNECTED</span></div>
+ <div class="onlineHead">
+  <img id="onlineLogo" src="assets/syobon-party-logo.png" alt="Syobon Party">
+  <div class="onlineBadgeBlock"><span class="onlineWord">ONLINE</span><span id="netBadge">DISCONNECTED</span></div>
+ </div>
  <div id="onlineGrid">
-  <section class="onlineBox">
+  <section class="onlineBox menuBox">
    <span class="sectionTitle">ROOM</span>
    <div class="onlineActions">
-    <button id="createPublic">MAKE PUBLIC ROOM</button>
-    <button id="createPrivate">MAKE PRIVATE ROOM</button>
+    <button id="createPublic" class="spriteAction" type="button"><img src="assets/menu-make.png" alt="MAKE"><span>PUBLIC</span></button>
+    <button id="createPrivate" class="spriteAction" type="button"><img src="assets/menu-make.png" alt="MAKE"><span>PRIVATE</span></button>
    </div>
-   <div id="onlineJoin"><input id="roomCodeInput" maxlength="6" placeholder="ROOM CODE" aria-label="Room code"><button id="joinRoom">JOIN</button></div>
+   <div id="onlineJoin"><input id="roomCodeInput" maxlength="6" placeholder="ROOM CODE" aria-label="Room code"><button id="joinRoom" class="spriteJoin" type="button"><img src="assets/menu-join.png" alt="JOIN"></button></div>
   </section>
   <section class="onlineBox">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="sectionTitle">PUBLIC ROOMS</span><button id="refreshRooms">REFRESH</button></div>
+   <div class="roomsHeader"><span class="sectionTitle">PUBLIC ROOMS</span><button id="refreshRooms" type="button">REFRESH</button></div>
    <div id="roomList"><div class="emptyRooms">WAITING FOR ROOMS...</div></div>
   </section>
  </div>
- <div id="netStatus" role="status">OFFLINE MODE. START THE MULTIPLAYER SERVER TO PLAY ONLINE.</div>
+ <div id="netStatus" role="status">OFFLINE MODE. START THE MULTIPLAYER SERVER TO MAKE OR JOIN ROOMS.</div>
  <div id="roomInfo">
-  <div id="roomTop"><span>ROOM</span><strong id="roomCodeDisplay">------</strong><span id="yourPlayer">P1</span><button id="leaveRoom">LEAVE</button></div>
+  <div id="roomTop"><span class="roomCaption">ROOM</span><strong id="roomCodeDisplay">------</strong><span id="yourPlayer">P1</span><button id="leaveRoom" type="button">LEAVE</button></div>
+  <div class="rosterCaption">PLAYERS</div>
   <div id="roomRoster"></div>
   <section id="roomChat" aria-label="Room chat">
-   <div id="chatTitle">CHAT BUBBLES APPEAR IN THE GAME</div>
-   <form id="chatForm" autocomplete="off"><input id="chatInput" maxlength="100" placeholder="TYPE A MESSAGE..." aria-label="Chat message"><button type="submit">SEND</button></form>
+   <div id="chatTitle">CHAT · MESSAGES APPEAR ABOVE YOUR CAT IN-GAME</div>
+   <form id="chatForm" autocomplete="off"><input id="chatInput" maxlength="80" placeholder="TYPE A MESSAGE..." aria-label="Chat message"><button type="submit">SEND</button></form>
   </section>
  </div>
  <div id="onlineHint">P1 WASD · P2 ARROWS · P3 IJKL · P4 TFGH</div>
@@ -92,7 +163,6 @@ p{margin:5px 8px;font-family:SyobonPixel,monospace;font-size:13px;line-height:1.
 
 <div id="gameStage">
  <canvas id="c" width="480" height="420"></canvas>
- <div id="chatOverlay" aria-live="polite"><div id="chatMessages"></div></div>
 </div>
 <p><b>Controls</b> (up = jump, down = grab/throw): P1 WASD · P2 arrows · P3 IJKL · P4 TFGH · gamepad: A jump, Y/bumpers grab. Press any of your keys to join.</p>
 <p>Stomp enemies and friends to bounce, hold ↓ next to one to pick them up, press ↓ again to throw. First to the flag wins. Dead cats float in a bubble: a teammate touching it (or a midway flag) revives them, otherwise it pops back after 12 s. Each cat has 3 revives, and when everyone is down it's game over. Steer your bubble with your move/jump/grab keys. The midway flag takes the colour of the first cat to touch it and later cats show as icons on top. <b>Enter</b> = restart, <b>C</b> = co-op/versus, <b>M</b> = mute.</p>
@@ -261,6 +331,34 @@ for(const p of P){if(!p.joined||!(p.bub>0))continue;const cx=Math.round(p.x+15-o
  const c3=cats[p.i][3],warn=p.bub<90&&((p.bub>>2)&1),bs=warn?ei.pop:ei.bubble;
  g.drawImage(c3,cx-(c3.width>>1),cy-(c3.height>>1)+1);g.drawImage(bs,cx-(bs.width>>1),cy-(bs.height>>1));
  g.save();g.lineWidth=2;g.strokeStyle=['#fff','#777','#f90','#111'][p.i];g.beginPath();g.arc(cx,cy,33,-Math.PI/2,-Math.PI/2+Math.PI*2*p.bub/CD);g.stroke();g.restore()}
+
+// Room chat bubbles follow each sender's cat in the world, like the supplied reference.
+if(typeof net!=='undefined'&&net.active&&Array.isArray(net.chatBubbles)){
+ const now=performance.now();
+ net.chatBubbles.forEach((message,slot)=>{
+  const p=P[slot];if(!message||now>message.until||!p||!p.joined||p.out)return;
+  const text=String(message.text||'').slice(0,80);if(!text)return;
+  g.save();g.font='9px SyobonPixel,monospace';g.textBaseline='top';
+  const maxTextWidth=112,words=text.split(' '),lines=[''];let overflow=false;
+  for(const word of words){
+   const index=lines.length-1,trial=lines[index]?(lines[index]+' '+word):word;
+   if(g.measureText(trial).width<=maxTextWidth){lines[index]=trial;}
+   else if(lines.length<2){lines.push(word);}
+   else{overflow=true;break;}
+  }
+  if(overflow){let last=lines[1]||'';while(last.length&&g.measureText(last+'…').width>maxTextWidth)last=last.slice(0,-1);lines[1]=last+'…';}
+  const tw=Math.max(28,...lines.map(line=>g.measureText(line).width));
+  const bw=Math.ceil(tw+10),bh=lines.length*11+7,cx=Math.round(p.x+p.w/2-ox);
+  if(cx<-bw/2||cx>W+bw/2){g.restore();return;}
+  const bx=Math.max(2,Math.min(W-bw-2,cx-bw/2)),by=Math.max(2,Math.round(p.y-bh-13));
+  g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1;
+  g.beginPath();g.moveTo(bx+3,by);g.lineTo(bx+bw-3,by);g.lineTo(bx+bw-3,by+2);g.lineTo(bx+bw-1,by+2);g.lineTo(bx+bw-1,by+bh-2);g.lineTo(bx+bw-3,by+bh-2);g.lineTo(bx+bw-3,by+bh);g.lineTo(bx+3,by+bh);g.lineTo(bx+3,by+bh-2);g.lineTo(bx+1,by+bh-2);g.lineTo(bx+1,by+2);g.lineTo(bx+3,by+2);g.closePath();g.fill();g.stroke();
+  g.beginPath();g.moveTo(Math.max(bx+7,Math.min(bx+bw-7,cx-4)),by+bh-1);g.lineTo(cx,by+bh+5);g.lineTo(Math.max(bx+7,Math.min(bx+bw-7,cx+4)),by+bh-1);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#000';g.textAlign='center';g.textBaseline='top';
+  lines.forEach((line,index)=>g.fillText(line,cx,by+4+index*11));
+  g.restore();
+ });
+}
 for(const o of pops){g.save();g.globalAlpha=o.t/6;g.drawImage(ei.pop,Math.round(o.x-ox-ei.pop.width/2),Math.round(o.y-ei.pop.height/2));g.restore()}
 // HUD
 const S=(im,x,y,sc=1)=>g.drawImage(im,x,y,im.width*sc,im.height*sc);
@@ -271,13 +369,20 @@ js.forEach((p,n)=>{const ic=p.out?IC.x:(p.bub>0||p.dead)?IC.dead[p.i]:IC.alive[p
 if(typeof net!=='undefined'&&net.active&&net.slot>=0){
  const hidden=P.filter(p=>p.joined&&!p.out&&p.i!==net.slot&&(p.x+p.w<ox||p.x>ox+W));
  hidden.forEach((p,n)=>{
-  const left=p.x+p.w<ox,ic=MINI[p.i]||cats[p.i][0],x=left?5:W-ic.width-5,y=82+n*25;
+  const left=p.x+p.w<ox,ic=IC.alive[p.i]||MINI[p.i]||cats[p.i][0],x=left?5:W-ic.width-5,y=82+n*25;
   g.fillStyle='rgba(0,0,0,.72)';g.fillRect(x-3,y-2,ic.width+6,ic.height+13);
   g.drawImage(ic,x,y);g.font='9px monospace';g.textAlign='center';g.fillStyle='#fff';g.fillText('P'+(p.i+1),x+ic.width/2,y+ic.height+9);
  });
 }
 feed=feed.filter(f=>f.t>0);feed.forEach(f=>f.t--);
-feed.slice(-5).forEach((f,n)=>{const y=4+n*14;S(LB[f.i],4,y);S(TX[f.k],8+LB[f.i].width,y+2)});
+feed.slice(-5).forEach((f,n)=>{
+ const y=4+n*14,label=LB[f.i];if(label)S(label,4,y);
+ if(f.k==='chat'){
+  const line=': '+String(f.text||'').slice(0,30);
+  g.save();g.font='9px SyobonPixel,monospace';g.textAlign='left';g.textBaseline='top';
+  const x=8+(label?label.width:0);g.lineWidth=2;g.strokeStyle='#000';g.strokeText(line,x,y+2);g.fillStyle='#fff';g.fillText(line,x,y+2);g.restore();
+ }else if(TX[f.k]&&label)S(TX[f.k],8+label.width,y+2);
+});
 g.font='9px monospace';g.textAlign='right';g.fillStyle='#000';g.fillText(vs?'VERSUS (C to switch)':'CO-OP (C to switch)',W-4,46);
 if(js.length<4){g.textAlign='center';g.fillText('Press a control key or gamepad button to join',W/2,64)}
 if(!AC||AC.state!='running'){g.textAlign='center';g.fillText('Click or press a key for sound (M = mute)',W/2,76)}
@@ -292,13 +397,12 @@ let last=performance.now(),acc=0;
 // Online room layer. The original game remains the renderer and physics engine.
 const net = { socket:null, connecting:null, active:false, host:false, slot:-1, code:'',
   remoteInputs:[{l:false,r:false,j:false,gr:false},{l:false,r:false,j:false,gr:false},{l:false,r:false,j:false,gr:false},{l:false,r:false,j:false,gr:false}],
-  tick:0, lastState:0, viewCam:null };
+  tick:0, lastState:0, viewCam:null, chatBubbles:[null,null,null,null] };
 const netEl = id => document.getElementById(id);
 const netNeutral = () => ({l:false,r:false,j:false,gr:false});
 function netStatus(message){ const el=netEl('netStatus'); if(el) el.textContent=message; }
 function netRoomUI(show){
   netEl('roomInfo').classList.toggle('visible',!!show);
-  netEl('chatOverlay').classList.toggle('active',!!show);
   netEl('netBadge').textContent=net.active?'CONNECTED':'OFFLINE';
   netEl('netBadge').classList.toggle('online',!!net.active);
   netEl('createPublic').disabled=!!net.active;netEl('createPrivate').disabled=!!net.active;
@@ -346,33 +450,34 @@ function netConnect(){
   });
   return net.connecting;
 }
-const NET_AVATARS=['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAgCAYAAAB6kdqOAAAAsUlEQVR42u1X0Q6AIAiE1v//Mj2kD1mME12Dkq2H3DzlOECIbJPyjRqEs1EwY8MjEjmdYmZkzzBOOIbWhTwausT8tgHXkgtnhSy1hh5jXmOtrasCEqy4t1oKyZAgHmlMuQ9u8Op/OIZ2uCFNYsbCy8dQm01eplCcVRjTXWifnV1avUJxvhMyZjb72T80hGqkdz0VQ1w8EU9Wzer6od9DXdOC1ZvQnpVm6jBn+7fPDsfQAXBXVTzf4tPGAAAAAElFTkSuQmCC', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAeCAYAAABE4bxTAAAAqklEQVR42u2XSw6AIAxEqfHas+LguCJBlE8LkjYyO0zB8gJTSu6pkI3JzVV1/cMpE+WZe+9vAQBmkepaXx2hsxUQdwQgCEm9kinJHqEBUiwy9glVSFXjuFLpQ2FkR7MU/UgdoZ3QTuhzH0qqschnuPPtVnuun8R55muZOCEAxfPxr1vWOiPS76YIUfq+WV311XcdJH0L5zcseUl2+Vip3zNBqNSDL/m3OkIX89FJVb01WDYAAAAASUVORK5CYII=', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAgCAYAAAB6kdqOAAAA2ElEQVR42u2XXQ6EIAyEi9kb4ZncM+2eSc6ED0qiLNqWGjNNtokP/nSQ6acUIj7ydlhDpDMQWARmRjTH9WRMohyzjj+H8medWngnk0NSHTiHXlzNS+wYyEKnunRcMHSo+U+CnKUuHWiGmjWvo8HA5XMKnQDLULPWuxrTFQvigRi9ct/Ff+gWR3r1/Dh0F0vafDiH/i9kZqiXmZKnzcd1KH2PX0OcosoJbdTjQfdDWTPTM2e01890IRkK2xs2+yGOJSs79T7Nf0/NrVHStctNT83uXJ8eG86hBVFWbs4iVbhGAAAAAElFTkSuQmCC', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAgCAYAAAB6kdqOAAAApklEQVR42u1XWwrAIAxLx+5/5e5HYRSdrQ9oWfNXhKgx9gEMwAVYhJbngjPQ140AgIhqjBKTVRkLjzuF8kBmD8mfIJ9a6yXpncZ6k8edQndXOttn+oGHRm/e88CqwtJL/hSyKnMKVal4iZGZsaHYq3ni5KGX+5ux1RtanniZelaZWZ44Cu2uaVqebNDyQNkPnaryfvsh67Swq2MMM3UMZ/tjG0eZ7R8UfnAvlRhGkgAAAABJRU5ErkJggg=='];
+function netAvatarSource(slot){
+  const sprite=IC.alive[slot]||cats[slot]?.[0];
+  return sprite?.src||'';
+}
 function netRoster(players){
   if(!Array.isArray(players)) return;
   const root=netEl('roomRoster');root.replaceChildren();
-  const sorted=players.filter(p=>Number.isInteger(p.slot)&&p.slot>=0&&p.slot<4).sort((a,b)=>a.slot-b.slot);
-  if(!sorted.length){root.textContent='WAITING FOR PLAYERS...';return;}
-  for(const player of sorted){
-    const slot=player.slot+1;
-    const item=document.createElement('span');item.className='rosterPlayer p'+slot;
-    const avatar=document.createElement('img');avatar.src=NET_AVATARS[slot-1];avatar.alt='';
-    const label=document.createElement('span');label.textContent='P'+slot;
-    item.append(avatar,label);root.append(item);
+  const connected=new Set(players.filter(p=>Number.isInteger(p.slot)&&p.slot>=0&&p.slot<4).map(p=>p.slot));
+  for(let slot=0;slot<4;slot++){
+    const number=slot+1;
+    const item=document.createElement('div');item.className='rosterPlayer p'+number+(connected.has(slot)?' connected':' empty');
+    const avatar=document.createElement('img');avatar.src=netAvatarSource(slot);avatar.alt='';
+    const label=document.createElement('span');label.className='rosterName';label.textContent='P'+number;
+    const state=document.createElement('span');state.className='rosterState';state.textContent=connected.has(slot)?'CONNECTED':'OPEN';
+    item.append(avatar,label,state);root.append(item);
   }
 }
-function netChatClear(){netEl('chatMessages').replaceChildren();}
+function netChatClear(){
+  net.chatBubbles=[null,null,null,null];
+  if(typeof feed!=='undefined')feed=feed.filter(f=>f.k!=='chat');
+}
 function netAppendChat(message){
   if(!message||!Number.isInteger(message.slot)||message.slot<0||message.slot>3)return;
-  const text=String(message.text||'').slice(0,100);if(!text)return;
-  const root=netEl('chatMessages');
-  const slot=message.slot+1;
-  const line=document.createElement('div');line.className='chatLine p'+slot;
-  const avatar=document.createElement('img');avatar.className='chatAvatar';avatar.src=NET_AVATARS[slot-1];avatar.alt='P'+slot;
-  const content=document.createElement('div');content.className='chatContent';
-  const player=document.createElement('div');player.className='chatPlayer';player.textContent='P'+slot;
-  const bubble=document.createElement('div');bubble.className='chatBubble';bubble.textContent=text;
-  content.append(player,bubble);line.append(avatar,content);root.append(line);
-  while(root.children.length>4)root.firstElementChild.remove();
+  const text=String(message.text||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,80);if(!text)return;
+  const slot=message.slot;
+  net.chatBubbles[slot]={text,until:performance.now()+4200};
+  feed.push({i:slot,k:'chat',text,t:180});
+  if(feed.length>8)feed=feed.slice(-8);
 }
 function netHandleMessage(m){
   switch(m.type){
@@ -499,7 +604,7 @@ netEl('joinRoom').addEventListener('click',()=>netJoinRoom(netEl('roomCodeInput'
 netEl('roomCodeInput').addEventListener('keydown',event=>{if(event.key==='Enter')netJoinRoom(netEl('roomCodeInput').value);});
 netEl('refreshRooms').addEventListener('click',async()=>{try{await netConnect();netSend({type:'listRooms'});}catch(err){netStatus(err.message+' Start the multiplayer server to browse rooms.');}});
 netEl('leaveRoom').addEventListener('click',()=>netExit(true,'You left the room.'));
-netEl('chatForm').addEventListener('submit',event=>{event.preventDefault();const input=netEl('chatInput');const text=input.value.trim().slice(0,100);if(!text||!net.active)return;if(netSend({type:'chat',text}))input.value='';});
+netEl('chatForm').addEventListener('submit',event=>{event.preventDefault();const input=netEl('chatInput');const text=input.value.trim().slice(0,80);if(!text||!net.active)return;if(netSend({type:'chat',text}))input.value='';});
 // Connect in the background so public rooms appear automatically when the server is available.
 netConnect().catch(()=>{netEl('netBadge').textContent='OFFLINE';netStatus('OFFLINE MODE. START THE MULTIPLAYER SERVER TO MAKE OR JOIN ROOMS.');});
 </script>
