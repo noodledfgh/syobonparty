@@ -1,69 +1,30 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Syobon Party</title>
-<style>
-@font-face{font-family:SyobonPixel;src:url('/assets/syobon-pixel.ttf') format('truetype');font-display:swap}
-:root{color-scheme:dark;--white:#f5f5f5;--gray:#8a8a8a;--orange:#ff8200;--blue:#00aaff;--line:#383838}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#000;color:var(--white)}
-body{font-family:SyobonPixel,monospace;font-size:16px;text-align:center;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);image-rendering:pixelated}
-canvas{image-rendering:pixelated;width:min(100%,960px);max-width:100%;background:#87aaff;display:block;margin:8px auto}
-p{margin:5px 8px;font-family:SyobonPixel,monospace;font-size:13px;line-height:1.5;color:#ddd}
-#onlinePanel{width:min(960px,calc(100% - 20px));margin:0 auto;padding:12px 18px 10px;background:#000;color:var(--white);text-align:left;font-family:SyobonPixel,monospace}
-#onlinePanel *{box-sizing:border-box}
-#onlinePanel .onlineHead{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:9px;padding-bottom:7px;border-bottom:1px solid var(--line);font-size:19px;line-height:1.3}
-#onlineBrand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
-#onlineBrand .brandOrange{color:var(--orange)}#onlineBrand .brandBlue{color:var(--blue)}
-#netBadge{color:var(--gray);font-size:12px;white-space:nowrap}#netBadge.online{color:#fff}
-#onlineGrid{display:grid;grid-template-columns:minmax(240px,0.9fr) minmax(250px,1.1fr);gap:36px;padding:6px 0 3px}
-#onlinePanel .onlineBox{min-width:0;padding:0}
-#onlinePanel .sectionTitle{display:block;margin:0 0 8px;color:var(--orange);font-size:17px;letter-spacing:.03em}
-#onlinePanel button{min-height:28px;padding:3px 6px;background:transparent;color:#fff;border:0;border-bottom:1px solid #555;border-radius:0;font:inherit;font-size:14px;text-align:left;cursor:pointer}
-#onlinePanel button:hover:not(:disabled){color:var(--orange);border-color:var(--orange)}
-#onlinePanel button:disabled{opacity:.35;cursor:default}
-#onlinePanel input{min-width:0;width:100%;height:30px;padding:4px 7px;background:#000;color:#fff;border:1px solid #888;border-radius:0;font:inherit;font-size:14px;outline:none}
-#onlinePanel input:focus{border-color:var(--orange)}
-#onlinePanel input::placeholder{color:#777;opacity:1}
-#onlinePanel .onlineActions{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 7px}
-#onlinePanel .onlineActions button{flex:0 1 auto}
-#onlineJoin{display:flex;gap:8px;max-width:330px;margin-top:8px}
-#onlineJoin input{flex:1;text-transform:uppercase;letter-spacing:.1em}
-#onlineJoin button{min-width:66px;text-align:center}
-#roomList{display:grid;gap:1px;max-height:128px;overflow:auto;margin-top:1px}
-#roomList .emptyRooms{color:#999;font-size:13px;padding:5px 0}
-#roomList button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:27px;padding:3px 4px;text-align:left}
-#roomList button span:last-child{color:#aaa;white-space:nowrap}
-#netStatus{min-height:23px;margin-top:5px;padding:6px 0 0;border-top:1px solid var(--line);color:#bcbcbc;font-size:12px;line-height:1.4}
-#roomInfo{display:none;margin-top:8px;padding:9px 0 0;border-top:1px solid #555;font-size:13px}
-#roomInfo.visible{display:block}
-#roomTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#roomCodeDisplay{font-size:19px;letter-spacing:.1em;color:var(--orange)}
-#yourPlayer{color:#fff}
-#leaveRoom{margin-left:auto}
-#roomRoster{display:flex;align-items:center;gap:15px;flex-wrap:wrap;min-height:37px;margin-top:6px;color:#ccc;line-height:1.4}
-.rosterPlayer{display:inline-flex;align-items:center;gap:5px;color:#fff}
-.rosterPlayer img{width:25px;height:23px;object-fit:contain;image-rendering:pixelated}
-.rosterPlayer.p2{color:#999}.rosterPlayer.p3{color:var(--orange)}.rosterPlayer.p4{color:#fff}
-#roomChat{margin-top:8px;padding-top:8px;border-top:1px dashed #555}
-#chatTitle{margin-bottom:5px;color:var(--orange);font-size:15px}
-#chatMessages{display:flex;flex-direction:column;align-items:flex-start;gap:10px;max-height:154px;overflow:auto;padding:5px 3px 12px;scrollbar-color:#555 #000}
-.chatLine{display:flex;align-items:flex-start;gap:8px;max-width:100%;min-width:0}
-.chatAvatar{width:28px;height:25px;flex:0 0 28px;object-fit:contain;image-rendering:pixelated;margin-top:2px}
-.chatContent{min-width:0;max-width:min(520px,calc(100vw - 95px))}
-.chatPlayer{font-size:11px;margin:0 0 2px 4px;color:#fff}
-.chatLine.p2 .chatPlayer{color:#999}.chatLine.p3 .chatPlayer{color:var(--orange)}.chatLine.p4 .chatPlayer{color:#ddd}
-.chatBubble{position:relative;display:inline-block;max-width:100%;min-width:43px;min-height:25px;padding:4px 7px 6px;background:#fff;color:#050505;border:4px solid transparent;border-image-source:url('/assets/chat-bubble.png');border-image-slice:5 fill;border-image-width:5px;border-image-repeat:stretch;font-family:SyobonPixel,monospace;font-size:13px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;word-break:break-word}
-.chatBubble:after{content:"";position:absolute;left:10px;bottom:-15px;width:14px;height:16px;background:url('/assets/chat-tail.png') center/100% 100% no-repeat;image-rendering:pixelated}
-#chatForm{display:flex;gap:8px;align-items:center;margin-top:7px}
-#chatInput{flex:1;min-width:0}
-#chatForm button{min-width:60px;text-align:center}
-#onlineHint{display:none}
-@media(max-width:620px){#onlinePanel{padding:9px 7px 8px}#onlinePanel .onlineHead{font-size:16px}#onlineGrid{grid-template-columns:1fr;gap:12px}#onlinePanel .onlineBox+ .onlineBox{padding-top:8px;border-top:1px solid var(--line)}#onlinePanel .onlineActions{gap:7px}#onlinePanel button{font-size:12px}#chatForm button{min-width:52px}#roomRoster{gap:10px}}
+<style>:root{--bg:#f4f4f4;--fg:#222}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c1c1c;--fg:#eee}}body{margin:0;background:var(--bg);color:var(--fg);font:14px sans-serif;text-align:center;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}canvas{image-rendering:pixelated;width:min(100%,960px);max-width:100%;background:#87aaff;display:block;margin:8px auto}p{margin:4px 8px}
+#onlinePanel{box-sizing:border-box;width:min(960px,calc(100% - 16px));margin:10px auto 8px;padding:12px;background:#101010;color:#f5f5f5;border:2px solid #303030;text-align:left;font:14px ui-monospace,Consolas,monospace;box-shadow:0 3px 0 #000}
+#onlinePanel *{box-sizing:border-box}#onlinePanel .onlineHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;font-weight:900;letter-spacing:.06em}
+#netBadge{padding:4px 7px;border:1px solid #666;color:#9ca3af;font-size:11px}#netBadge.online{color:#74e69a;border-color:#38734c}
+#onlineGrid{display:grid;grid-template-columns:minmax(250px,1fr) minmax(230px,1fr);gap:12px}
+#onlinePanel .onlineBox{border:1px solid #3c3c3c;padding:9px;min-width:0}#onlinePanel label{display:block;margin-bottom:5px;color:#c9c9c9;font-size:12px}
+#onlinePanel input{min-width:0;width:100%;height:34px;padding:6px 8px;background:#050505;color:#fff;border:1px solid #777;border-radius:0;font:inherit}
+#onlinePanel button{min-height:32px;padding:6px 9px;background:#252525;color:#fff;border:1px solid #888;border-radius:0;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+#onlinePanel button:hover{background:#414141}#onlinePanel button:disabled{opacity:.45;cursor:default}
+#onlinePanel .onlineActions{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}#onlinePanel .onlineActions button{flex:1}
+#onlineJoin{display:flex;gap:6px;margin-top:9px}#onlineJoin input{flex:1;min-width:0;text-transform:uppercase}#onlineJoin button{min-width:70px}
+#roomList{display:grid;gap:5px;max-height:128px;overflow:auto;margin-top:8px}#roomList .emptyRooms{color:#aaa;font-size:12px;padding:8px 2px}
+#roomList button{width:100%;display:flex;justify-content:space-between;gap:8px;text-align:left}#roomList button span:last-child{color:#b7b7b7;white-space:nowrap}
+#netStatus{margin-top:9px;padding-top:8px;border-top:1px solid #393939;color:#bbb;font-size:12px;min-height:24px}
+#roomInfo{display:none;align-items:center;gap:9px;flex-wrap:wrap;margin-top:8px;padding:8px;border:1px dashed #777;font-size:12px}#roomInfo.visible{display:flex}
+#roomCodeDisplay{font-size:18px;letter-spacing:.14em;color:#ff9a18}#roomRoster{color:#ccc;flex-basis:100%;line-height:1.5}
+#onlineHint{color:#999;font-size:11px;margin-top:7px;line-height:1.4}
+@media(max-width:600px){#onlineGrid{grid-template-columns:1fr}#onlinePanel{font-size:12px;padding:9px}}
 </style></head><body>
 
 <div id="onlinePanel">
- <div class="onlineHead"><div id="onlineBrand"><span class="brandOrange">SYOBON</span><span class="brandBlue">PARTY</span><span>/ ONLINE</span></div><span id="netBadge">DISCONNECTED</span></div>
+ <div class="onlineHead"><span>SYOBON PARTY // ONLINE</span><span id="netBadge">OFFLINE</span></div>
  <div id="onlineGrid">
   <section class="onlineBox">
-   <span class="sectionTitle">ROOM</span>
+   <label for="playerName">PLAYER NAME</label>
+   <input id="playerName" maxlength="16" value="Cat" autocomplete="nickname">
    <div class="onlineActions">
     <button id="createPublic">MAKE PUBLIC ROOM</button>
     <button id="createPrivate">MAKE PRIVATE ROOM</button>
@@ -71,21 +32,13 @@ p{margin:5px 8px;font-family:SyobonPixel,monospace;font-size:13px;line-height:1.
    <div id="onlineJoin"><input id="roomCodeInput" maxlength="6" placeholder="ROOM CODE" aria-label="Room code"><button id="joinRoom">JOIN</button></div>
   </section>
   <section class="onlineBox">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="sectionTitle">PUBLIC ROOMS</span><button id="refreshRooms">REFRESH</button></div>
-   <div id="roomList"><div class="emptyRooms">WAITING FOR ROOMS...</div></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>PUBLIC ROOMS</b><button id="refreshRooms">REFRESH</button></div>
+   <div id="roomList"><div class="emptyRooms">Connect to the multiplayer server to see rooms.</div></div>
   </section>
  </div>
- <div id="netStatus" role="status">OFFLINE MODE. START THE MULTIPLAYER SERVER TO PLAY ONLINE.</div>
- <div id="roomInfo">
-  <div id="roomTop"><span>ROOM</span><strong id="roomCodeDisplay">------</strong><span id="yourPlayer">P1</span><button id="leaveRoom">LEAVE</button></div>
-  <div id="roomRoster"></div>
-  <section id="roomChat" aria-label="Room chat">
-   <div id="chatTitle">CHAT</div>
-   <div id="chatMessages" aria-live="polite"></div>
-   <form id="chatForm" autocomplete="off"><input id="chatInput" maxlength="100" placeholder="TYPE A MESSAGE..." aria-label="Chat message"><button type="submit">SEND</button></form>
-  </section>
- </div>
- <div id="onlineHint">P1 WASD · P2 ARROWS · P3 IJKL · P4 TFGH</div>
+ <div id="netStatus" role="status">Offline mode is available below. Start the multiplayer server to create or join rooms.</div>
+ <div id="roomInfo"><span>ROOM</span><strong id="roomCodeDisplay">------</strong><span id="yourPlayer">PLAYER 1</span><button id="leaveRoom">LEAVE ROOM</button><div id="roomRoster"></div></div>
+ <div id="onlineHint">The first person to create a room hosts the game. Controls use that player's usual key set (P1 WASD, P2 arrows, P3 IJKL, P4 TFGH).</div>
 </div>
 
 <canvas id="c" width="480" height="420"></canvas>
@@ -122,8 +75,8 @@ const EN={"bubble":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAAA
 const LV0=LV.map(r=>[...r]);let EM=[],pops=[];
 function spawnEnemies(){EM=ES.map(e=>({t:e.t,x:e.x,y:e.y+30-(e.t==1?43:30),w:30,h:e.t==1?43:30,vx:0,vy:0,dir:-1,ground:0,dead:0,anim:0,shell:0,gone:0}))}
 const keys={},KM=[['KeyA','KeyD','KeyW','KeyS'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],['KeyJ','KeyL','KeyI','KeyK'],['KeyF','KeyH','KeyT','KeyG']];
-addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;audioInit();keys[e.code]=1;if(e.code=='KeyM'&&!e.repeat)toggleMute();if(P)P.forEach(p=>{if(!p.joined&&KM[p.i].includes(e.code))join(p)});if(e.code.startsWith('Arrow')||e.code=='Space')e.preventDefault();if(e.code=='Enter')init();if(e.code=='KeyC'){vs=!vs;init()}});
-addEventListener('keyup',e=>{if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;keys[e.code]=0;});
+addEventListener('keydown',e=>{audioInit();keys[e.code]=1;if(e.code=='KeyM'&&!e.repeat)toggleMute();if(P)P.forEach(p=>{if(!p.joined&&KM[p.i].includes(e.code))join(p)});if(e.code.startsWith('Arrow')||e.code=='Space')e.preventDefault();if(e.code=='Enter')init();if(e.code=='KeyC'){vs=!vs;init()}});
+addEventListener('keyup',e=>keys[e.code]=0);
 let P,cam,vs=true,winner=-1,feed=[];
 const CD=30*12; // bubble cooldown: 12 s at 30 fps
 const ok=p=>p.joined&&!p.dead&&!p.bub&&!p.out;
@@ -270,7 +223,7 @@ let last=performance.now(),acc=0;
 // Online room layer. The original game remains the renderer and physics engine.
 const net = { socket:null, connecting:null, active:false, host:false, slot:-1, code:'',
   remoteInputs:[{l:false,r:false,j:false,gr:false},{l:false,r:false,j:false,gr:false},{l:false,r:false,j:false,gr:false},{l:false,r:false,j:false,gr:false}],
-  tick:0, lastState:0 };
+  names:['','','',''], tick:0, lastState:0 };
 const netEl = id => document.getElementById(id);
 const netNeutral = () => ({l:false,r:false,j:false,gr:false});
 function netStatus(message){ const el=netEl('netStatus'); if(el) el.textContent=message; }
@@ -280,7 +233,7 @@ function netRoomUI(show){
   netEl('netBadge').classList.toggle('online',!!net.active);
   netEl('createPublic').disabled=!!net.active;netEl('createPrivate').disabled=!!net.active;
   netEl('joinRoom').disabled=!!net.active;netEl('roomCodeInput').disabled=!!net.active;
-  if(show){netEl('roomCodeDisplay').textContent=net.code;netEl('yourPlayer').textContent='P'+(net.slot+1);}
+  if(show){netEl('roomCodeDisplay').textContent=net.code;netEl('yourPlayer').textContent='PLAYER '+(net.slot+1);}
 }
 function netSocketUrl(){
   const override=new URLSearchParams(location.search).get('server');
@@ -325,57 +278,34 @@ function netConnect(){
 }
 function netRoster(players){
   if(!Array.isArray(players)) return;
-  const root=netEl('roomRoster');root.replaceChildren();
-  const sorted=players.filter(p=>Number.isInteger(p.slot)&&p.slot>=0&&p.slot<4).sort((a,b)=>a.slot-b.slot);
-  if(!sorted.length){root.textContent='WAITING FOR PLAYERS...';return;}
-  for(const player of sorted){
-    const slot=player.slot+1;
-    const item=document.createElement('span');item.className='rosterPlayer p'+slot;
-    const avatar=document.createElement('img');avatar.src='/assets/p'+slot+'.png';avatar.alt='';
-    const label=document.createElement('span');label.textContent='P'+slot;
-    item.append(avatar,label);root.append(item);
-  }
-}
-function netChatClear(){netEl('chatMessages').replaceChildren();}
-function netAppendChat(message){
-  if(!message||!Number.isInteger(message.slot)||message.slot<0||message.slot>3)return;
-  const text=String(message.text||'').slice(0,100);if(!text)return;
-  const root=netEl('chatMessages');
-  const slot=message.slot+1;
-  const line=document.createElement('div');line.className='chatLine p'+slot;
-  const avatar=document.createElement('img');avatar.className='chatAvatar';avatar.src='/assets/p'+slot+'.png';avatar.alt='P'+slot;
-  const content=document.createElement('div');content.className='chatContent';
-  const player=document.createElement('div');player.className='chatPlayer';player.textContent='P'+slot;
-  const bubble=document.createElement('div');bubble.className='chatBubble';bubble.textContent=text;
-  content.append(player,bubble);line.append(avatar,content);root.append(line);
-  while(root.children.length>35)root.firstElementChild.remove();
-  root.scrollTop=root.scrollHeight;
+  net.names=['','','',''];
+  for(const player of players){if(Number.isInteger(player.slot)&&player.slot>=0&&player.slot<4)net.names[player.slot]=String(player.name||'Player');}
+  const joined=players.map(p=>'P'+(p.slot+1)+': '+(p.name||'Player'));
+  netEl('roomRoster').textContent=joined.length?'IN ROOM  ·  '+joined.join('   |   '):'Waiting for players…';
 }
 function netHandleMessage(m){
   switch(m.type){
     case 'roomList': netRenderRooms(m.rooms||[]); break;
     case 'roomCreated':
       net.active=true;net.host=true;net.slot=m.slot;net.code=m.code;net.tick=0;net.remoteInputs=net.remoteInputs.map(netNeutral);
-      netChatClear();netRoster(m.players||[]);netRoomUI(true);netStatus('ROOM CREATED. SHARE THE CODE TO INVITE YOUR FRIENDS.');
+      netRoster(m.players||[]);netRoomUI(true);netStatus('Room created. Share the code so other players can join.');
       for(const player of P)if(player.joined)netOriginalLeave(player);
       netOriginalInit();netOriginalJoin(P[net.slot]);netPublishState();break;
     case 'joined':
       net.active=true;net.host=false;net.slot=m.slot;net.code=m.code;net.tick=0;netRoomUI(true);
-      netChatClear();netRoster(m.players||[]);(m.chatHistory||[]).forEach(netAppendChat);netStatus('JOINED ROOM '+net.code+'. WAITING FOR GAME...');break;
+      netRoster(m.players||[]);netStatus('Joined room '+net.code+'. Waiting for the host game state…');break;
     case 'roomRoster': netRoster(m.players||[]);break;
     case 'playerJoined':
-      if(Number.isInteger(m.slot)&&m.slot>=0&&m.slot<4){net.remoteInputs[m.slot]=netNeutral();if(net.host&&!P[m.slot].joined)netOriginalJoin(P[m.slot]);}
+      if(Number.isInteger(m.slot)&&m.slot>=0&&m.slot<4){net.names[m.slot]=m.name||'Player';net.remoteInputs[m.slot]=netNeutral();if(net.host&&!P[m.slot].joined)netOriginalJoin(P[m.slot]);}
       netRoster(m.players||[]);break;
     case 'playerLeft':
-      if(Number.isInteger(m.slot)&&m.slot>=0&&m.slot<4){net.remoteInputs[m.slot]=netNeutral();if(net.host&&P[m.slot].joined)netOriginalLeave(P[m.slot]);}
+      if(Number.isInteger(m.slot)&&m.slot>=0&&m.slot<4){net.names[m.slot]='';net.remoteInputs[m.slot]=netNeutral();if(net.host&&P[m.slot].joined)netOriginalLeave(P[m.slot]);}
       netRoster(m.players||[]);break;
     case 'remoteInput':
       if(net.host&&Number.isInteger(m.slot)&&m.slot>=0&&m.slot<4&&m.slot!==net.slot)
         net.remoteInputs[m.slot]={l:!!m.input?.l,r:!!m.input?.r,j:!!m.input?.j,gr:!!m.input?.gr};
       break;
     case 'state': if(net.active&&!net.host) netApplyState(m.state); break;
-    case 'chatHistory': netChatClear();(m.messages||[]).forEach(netAppendChat);break;
-    case 'chat': netAppendChat(m);break;
     case 'roomClosed': netExit(false,m.reason||'The room host disconnected.'); break;
     case 'leftRoom': netExit(false,'You left the room.'); break;
     case 'error': netStatus(m.message||'The server reported an error.'); break;
@@ -387,22 +317,23 @@ function netRenderRooms(rooms){
   if(!rooms.length){const el=document.createElement('div');el.className='emptyRooms';el.textContent='No public rooms are open right now.';root.append(el);return;}
   for(const room of rooms){
     const button=document.createElement('button');button.type='button';
-    const left=document.createElement('span');left.textContent='ROOM  '+room.code;
+    const left=document.createElement('span');left.textContent=(room.hostName||'Player')+'\'s room  ·  '+room.code;
     const right=document.createElement('span');right.textContent=room.players+'/4';
     button.append(left,right);button.disabled=room.players>=4;
     button.addEventListener('click',()=>{netEl('roomCodeInput').value=room.code;netJoinRoom(room.code);});root.append(button);
   }
 }
+function netName(){return (netEl('playerName').value||'Cat').trim().replace(/[<>]/g,'').slice(0,16)||'Cat';}
 async function netCreateRoom(isPublic){
   if(net.active){netStatus('Leave your current room before creating another one.');return;}
-  try{await netConnect();netSend({type:'createRoom',isPublic});}
+  try{await netConnect();netSend({type:'createRoom',name:netName(),isPublic});}
   catch(err){netStatus(err.message+' Run the server with "npm install" and "npm start" first.');}
 }
 async function netJoinRoom(code){
   if(net.active){netStatus('Leave your current room before joining another one.');return;}
   const clean=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
   if(clean.length<4){netStatus('Enter a valid room code.');return;}
-  try{await netConnect();netSend({type:'joinRoom',code:clean});}
+  try{await netConnect();netSend({type:'joinRoom',code:clean,name:netName()});}
   catch(err){netStatus(err.message+' Run the server with "npm install" and "npm start" first.');}
 }
 function netSnapshot(){
@@ -440,12 +371,12 @@ function netLocalInput(){
 }
 function netExit(sendLeave,message){
   if(sendLeave)netSend({type:'leaveRoom'});
-  const wasActive=net.active;net.active=false;net.host=false;net.slot=-1;net.code='';net.remoteInputs=net.remoteInputs.map(netNeutral);
+  const wasActive=net.active;net.active=false;net.host=false;net.slot=-1;net.code='';net.remoteInputs=net.remoteInputs.map(netNeutral);net.names=['','','',''];
   if(wasActive&&typeof P!=='undefined'){
     for(const player of P)if(player.joined)netOriginalLeave(player);
     netOriginalInit();
   }
-  netRoomUI(false);netEl('roomRoster').replaceChildren();netChatClear();netStatus(message||'OFFLINE MODE.');
+  netRoomUI(false);netEl('roomRoster').textContent='';netStatus(message||'Offline mode.');
   if(net.socket&&net.socket.readyState===WebSocket.OPEN)netSend({type:'listRooms'});
 }
 const netOriginalStep=step,netOriginalInp=inp,netOriginalJoin=join,netOriginalLeave=leave,netOriginalInit=init;
@@ -465,7 +396,6 @@ step=function(){
 };
 // Intercept restart/mode-switch keys so every online player follows the host's game state.
 addEventListener('keydown',event=>{
-  if(event.target instanceof HTMLInputElement||event.target instanceof HTMLTextAreaElement)return;
   if(!net.active||(event.code!=='Enter'&&event.code!=='KeyC'))return;
   event.preventDefault();event.stopImmediatePropagation();
   if(net.host){if(event.code==='KeyC')vs=!vs;netOriginalInit();net.tick=0;netPublishState();}
@@ -476,8 +406,7 @@ netEl('joinRoom').addEventListener('click',()=>netJoinRoom(netEl('roomCodeInput'
 netEl('roomCodeInput').addEventListener('keydown',event=>{if(event.key==='Enter')netJoinRoom(netEl('roomCodeInput').value);});
 netEl('refreshRooms').addEventListener('click',async()=>{try{await netConnect();netSend({type:'listRooms'});}catch(err){netStatus(err.message+' Start the multiplayer server to browse rooms.');}});
 netEl('leaveRoom').addEventListener('click',()=>netExit(true,'You left the room.'));
-netEl('chatForm').addEventListener('submit',event=>{event.preventDefault();const input=netEl('chatInput');const text=input.value.trim().slice(0,100);if(!text||!net.active)return;if(netSend({type:'chat',text}))input.value='';});
 // Connect in the background so public rooms appear automatically when the server is available.
-netConnect().catch(()=>{netEl('netBadge').textContent='OFFLINE';netStatus('OFFLINE MODE. START THE MULTIPLAYER SERVER TO MAKE OR JOIN ROOMS.');});
+netConnect().catch(()=>{netEl('netBadge').textContent='OFFLINE';netStatus('Offline mode is available. Start the server with "npm install" then "npm start" to use online rooms.');});
 </script>
 </body></html>
