@@ -1,8 +1,8 @@
 {
   "name": "syobon-party-online",
-  "version": "1.4.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "Syobon Party online multiplayer with in-game title and room selection screens",
+  "description": "Online rooms and WebSocket multiplayer for Syobon Party",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
