@@ -67,7 +67,7 @@ function revive(p,how,x,y){sfx('brockkinoko');if(how!='cd')pops.push({x:p.x+15,y
  if(how=='cd')respawn(p);else if(how=='cp'){p.x=x;p.y=y}
  for(let n=0;n<24&&hitsSolid(p);n++)p.y-=15;
  feed.push({i:p.i,k:'back',t:100})}
-function toBubble(p){p.bub=CD;p.x=Math.max(cam+8,Math.min(cam+W-38,p.x));p.y=Math.min(315,Math.max(30,p.y));p.vx=p.vy=0}
+function toBubble(p){p.bub=CD;p.x=Math.max(8,Math.min(MW-38,p.x));p.y=Math.min(315,Math.max(30,p.y));p.vx=p.vy=0}
 // ---- SyobonAction physics (original main.cpp, units /100 -> px per frame, stepped at 30 fps)
 const JMAX=15.5; // original top jump tier is 15; 15.5 = exactly 5.5 blocks
 function phys(p,k){const d=k.l?-1:k.r?1:0;
@@ -83,7 +83,7 @@ function stomp(e){sfx('humi');if(e.t==1){sfx('koura');e.t=2;e.y+=13;e.h=30;e.she
 function enemies(){
  for(const e of EM){
   if(e.dead){if(--e.dead<=0)e.gone=1;continue}
-  const cx=e.x-cam;if(cx<-W/2-120||cx>W+120)continue;
+  if(!P.some(p=>p.joined&&!p.out&&e.x-p.x>-600&&e.x-p.x<360))continue; // active near any player
   if(e.t!=2){const x0=e.x;move(e,e.dir*1.2,0);if(Math.abs(e.x-x0)<1.19)e.dir*=-1}
   move(e,0,e.vy);e.vy=Math.min(e.vy+1,16);e.anim++;
   if(e.y>H+80){e.gone=1;continue}
@@ -104,7 +104,7 @@ if(p.bub>0){const k=inp(p),sx=(k.r?1:0)-(k.l?1:0),sy=(k.gr?1:0)-(k.j?1:0);let tx
  if(!sx&&!sy){let q=null,bd=1e9;for(const o of P)if(ok(o)){const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<bd){bd=d;q=o}}
   if(q&&bd>30){const dx=q.x-p.x,dy=q.y-p.y-20,d=Math.hypot(dx,dy)||1,f=Math.min(1,d/60);tx=dx/d*f*1.6;ty=dy/d*f*1.6}}
  p.vx+=(sx*2.5+tx-p.vx)*.15;p.vy+=(sy*2.5+ty-p.vy)*.15;
- p.x=Math.max(cam+4,Math.min(cam+W-34,p.x+p.vx));p.y=Math.max(16,Math.min(315,p.y+p.vy));
+ p.x=Math.max(4,Math.min(MW-34,p.x+p.vx));p.y=Math.max(16,Math.min(315,p.y+p.vy));
  p.prevJ=k.j;p.prevG=k.gr;
  for(const q of P)if(ok(q)){const cx=Math.max(q.x,Math.min(p.x+15,q.x+q.w)),cy=Math.max(q.y,Math.min(p.y+15,q.y+q.h));if(Math.hypot(cx-p.x-15,cy-p.y-15)<27){revive(p,'pop');break}}
  if(p.bub>0&&--p.bub<=0)revive(p,'cd');
@@ -115,7 +115,7 @@ if(p.by){p.x=p.by.x+p.by.w/2-p.w/2;p.y=p.by.y-p.h;p.vx=p.vy=0;if(k.j&&!p.prevJ){
 phys(p,k);
 if(p.held)p.vx*=.9;
 move(p,p.vx,0);move(p,0,p.vy);p.vy=Math.min(p.vy+1,16);
-if(p.x<cam)p.x=cam;
+if(p.x<0)p.x=0;
 // grab / throw
 if(k.gr&&!p.prevG){
  if(p.held){const h=p.held;h.by=null;p.held=null;sfx('koura');h.vx=p.dir*7+p.vx;h.vy=-5;h.x=p.x+p.dir*T;h.y=p.y-6}
@@ -183,14 +183,18 @@ const S=(im,x,y,sc=1)=>g.drawImage(im,x,y,im.width*sc,im.height*sc);
 const js=J();
 js.forEach((p,n)=>{const ic=p.out?IC.x:(p.bub>0||p.dead)?IC.dead[p.i]:IC.alive[p.i],x=W-6-(js.length-n)*21+(21-ic.width)/2;S(ic,x,6);
  if(!p.out){const d=DG[p.rev<=0?9:p.rev-1];if(d)S(d,x+ic.width/2-d.width/2,26)}});
-// Edge markers use the same tiny cat icons as the checkpoint display.
+// Off-screen players: the little cat icon of each one sits at the edge of the screen, level with their feet
+// (on the ground when they are, rising when they jump). Several players off the same side share one marker:
+// "+" followed by their mini icons, like the checkpoint display.
 if(typeof net!=='undefined'&&net.active&&net.slot>=0){
- const hidden=P.filter(p=>p.joined&&!p.out&&p.i!==net.slot&&(p.x+p.w<ox||p.x>ox+W));
- hidden.forEach((p,n)=>{
-  const left=p.x+p.w<ox,ic=IC.alive[p.i]||MINI[p.i]||cats[p.i][0],x=left?5:W-ic.width-5,y=82+n*25;
-  g.fillStyle='rgba(0,0,0,.72)';g.fillRect(x-3,y-2,ic.width+6,ic.height+13);
-  g.drawImage(ic,x,y);S(LB[p.i],x+ic.width/2-LB[p.i].width/2,y+ic.height+2);
- });
+ const bob=Math.round(Math.sin(performance.now()/170)*2);
+ for(const left of [true,false]){
+  const grp=P.filter(p=>p.joined&&!p.out&&p.i!==net.slot&&(left?p.x+p.w<ox:p.x>ox+W));if(!grp.length)continue;
+  const dist=p=>left?ox-(p.x+p.w):p.x-(ox+W);grp.sort((a,b)=>dist(a)-dist(b)||a.i-b.i);
+  const lead=grp[0],y=Math.round(Math.max(12,Math.min(H-2,lead.y+lead.h+WDY)))-10;
+  const items=(grp.length>1?[PLUS]:[]).concat(grp.map(p=>MINI[p.i])),wd=items.reduce((s,im)=>s+im.width+2,0)-2;
+  let fx=left?2+bob:W-wd-2-bob;
+  for(const im of items){g.drawImage(im,fx,y+(im===PLUS?1:0));fx+=im.width+2}}
 }
 feed=feed.filter(f=>f.t>0);feed.forEach(f=>f.t--);
 feed.slice(-5).forEach((f,n)=>{const y=2+n*11,label=LB[f.i];if(!label)return;S(label,4,y);
