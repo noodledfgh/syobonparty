@@ -27,27 +27,32 @@ function send(socket, payload) {
   }
 }
 
-function cleanName(value) {
-  const name = String(value || 'Cat').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
-  return name || 'Cat';
-}
 
+// Room numbers are 4 digits (1000-9999) so they can be typed with the in-game number lettering.
 function makeCode() {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code;
   do {
-    const bytes = crypto.randomBytes(6);
-    code = Array.from(bytes, byte => alphabet[byte % alphabet.length]).join('');
+    code = String(1000 + crypto.randomInt(9000));
   } while (rooms.has(code));
   return code;
 }
 
+// Every player in a room has a lobby "Ready" flag. Once a match has started everyone counts as ready.
 function roomPlayers(room) {
-  return [...room.clients.entries()].map(([slot, socket]) => ({
-    slot,
-    name: socket.playerName || 'Cat',
-    ready: !!socket.ready
-  })).sort((a, b) => a.slot - b.slot);
+  return [...room.clients.keys()]
+    .map(slot => ({ slot, ready: room.started || room.ready.get(slot) === true }))
+    .sort((a, b) => a.slot - b.slot);
+}
+
+// The match starts as soon as every connected player is ready.
+function maybeStart(room) {
+  if (room.started || room.clients.size === 0) return;
+  const players = roomPlayers(room);
+  if (!players.every(player => player.ready)) return;
+  room.started = true;
+  tellRoom(room, { type: 'roomRoster', players: roomPlayers(room) });
+  tellRoom(room, { type: 'start', players: roomPlayers(room) });
+  updateRoomLists();
 }
 
 function publicRooms() {
@@ -55,9 +60,9 @@ function publicRooms() {
     .filter(room => room.isPublic && room.clients.size > 0 && room.clients.size < 4)
     .map(room => ({
       code: room.code,
-      hostName: room.hostName,
       players: room.clients.size,
-      maxPlayers: 4
+      maxPlayers: 4,
+      started: room.started
     }));
 }
 
@@ -83,12 +88,14 @@ function leaveRoom(socket, notifyClient = true) {
     rooms.delete(room.code);
   } else {
     room.clients.delete(socket.slot);
+    room.ready.delete(socket.slot);
     tellRoom(room, {
       type: 'playerLeft',
       slot: socket.slot,
       players: roomPlayers(room)
     });
     tellRoom(room, { type: 'roomRoster', players: roomPlayers(room) });
+    maybeStart(room);
   }
   if (notifyClient) send(socket, { type: 'leftRoom' });
   updateRoomLists();
@@ -139,7 +146,6 @@ const wss = new WebSocketServer({ server, maxPayload: 128 * 1024 });
 wss.on('connection', socket => {
   socket.room = null;
   socket.slot = -1;
-  socket.playerName = 'Cat';
   send(socket, { type: 'welcome' });
 
   socket.on('message', raw => {
@@ -160,20 +166,18 @@ wss.on('connection', socket => {
       case 'createRoom': {
         if (socket.room) leaveRoom(socket, false);
         const code = makeCode();
-        const name = cleanName(message.name);
         const room = {
           code,
-          isPublic: message.isPublic === true,
+          isPublic: message.isPublic !== false,
           host: socket,
-          hostName: name,
           clients: new Map(),
-          chat: [],
-          state: null
+          ready: new Map(),
+          started: false,
+          state: null,
+          chatHistory: []
         };
         socket.room = room;
         socket.slot = 0;
-        socket.ready = false;
-        socket.playerName = name;
         room.clients.set(0, socket);
         rooms.set(code, room);
         send(socket, {
@@ -189,7 +193,7 @@ wss.on('connection', socket => {
 
       case 'joinRoom': {
         if (socket.room) leaveRoom(socket, false);
-        const code = String(message.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        const code = String(message.code || '').replace(/[^0-9]/g, '').slice(0, 4);
         const room = rooms.get(code);
         if (!room) {
           sendError(socket, 'Room not found. Check the code and try again.');
@@ -207,15 +211,29 @@ wss.on('connection', socket => {
         }
         socket.room = room;
         socket.slot = slot;
-        socket.ready = false;
-        socket.playerName = cleanName(message.name);
         room.clients.set(slot, socket);
         const players = roomPlayers(room);
-        send(socket, { type: 'joined', code, slot, isHost: false, players, chatHistory: room.chat });
-        tellRoom(room, { type: 'playerJoined', slot, name: socket.playerName, players }, socket);
+        send(socket, { type: 'joined', code, slot, isHost: false, started: room.started, players, chatHistory: room.chatHistory.slice(-25) });
+        tellRoom(room, { type: 'playerJoined', slot, players }, socket);
         tellRoom(room, { type: 'roomRoster', players });
         if (room.state) send(socket, { type: 'state', state: room.state });
         updateRoomLists();
+        break;
+      }
+
+      case 'ready': {
+        const room = socket.room;
+        if (!room || room.started || !Number.isInteger(socket.slot)) break;
+        room.ready.set(socket.slot, message.ready === true);
+        tellRoom(room, { type: 'roomRoster', players: roomPlayers(room) });
+        maybeStart(room);
+        break;
+      }
+
+      case 'typing': {
+        const room = socket.room;
+        if (!room || !Number.isInteger(socket.slot)) break;
+        tellRoom(room, { type: 'typing', slot: socket.slot, on: message.on === true }, socket);
         break;
       }
 
@@ -231,6 +249,25 @@ wss.on('connection', socket => {
         break;
       }
 
+      case 'chat': {
+        const room = socket.room;
+        if (!room || !Number.isInteger(socket.slot) || socket.slot < 0 || socket.slot > 3) break;
+        const text = String(message.text || '')
+          .replace(/[\u0000-\u001f\u007f]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 80);
+        if (!text) break;
+        const now = Date.now();
+        if (socket.lastChatAt && now - socket.lastChatAt < 250) break;
+        socket.lastChatAt = now;
+        const entry = { slot: socket.slot, text, timestamp: now };
+        room.chatHistory.push(entry);
+        if (room.chatHistory.length > 25) room.chatHistory.shift();
+        tellRoom(room, { type: 'chat', ...entry });
+        break;
+      }
+
       case 'state': {
         const room = socket.room;
         if (!room || socket !== room.host || !message.state || typeof message.state !== 'object') break;
@@ -239,26 +276,6 @@ wss.on('connection', socket => {
         if (serialized.length > 100 * 1024) break;
         room.state = message.state;
         tellRoom(room, { type: 'state', state: room.state }, socket);
-        break;
-      }
-
-      case 'ready': {
-        const room = socket.room;
-        if (!room) break;
-        socket.ready = message.ready === true;
-        tellRoom(room, { type: 'roomRoster', players: roomPlayers(room) });
-        break;
-      }
-
-      case 'chat': {
-        const room = socket.room;
-        if (!room) break;
-        const text = String(message.text || '').replace(/[<>]/g, '').trim().slice(0, 100);
-        if (!text) break;
-        const entry = { slot: socket.slot, text };
-        room.chat.push(entry);
-        if (room.chat.length > 20) room.chat.shift();
-        tellRoom(room, { type: 'chat', ...entry });
         break;
       }
 
