@@ -83,6 +83,13 @@ function fireZone(i){const z=ZN[i];sfx('koura');
  else if(i==1||i==4)EM.push(mk(10,{x:z.x+60,y:-44,w:30,h:44,vy:12}));
  else if(i==2)for(let n=0;n<4;n++)EM.push(mk(0,{x:z.x+n*30,y:-30}));
  else EM.push(mk(11,{x:z.x+93,y:36,w:120,h:15,vx:-16}))}
+// Muscle cat (giant mushroom): after a short flex he smashes through whatever floor is under him.
+const BRK={G:'g5',H:'g6',B:'brick','3':'plain',k:'brick',f:'g5',h:'g6'}; // breakable tiles -> sprite used for the crumbs
+function breakFloor(p){
+ const m=MUS[p.i],cx=p.x+p.w/2,r0=Math.floor((p.y+p.h)/T),r1=Math.floor((p.y+p.h+Math.max(0,p.vy)+1)/T);
+ for(let ty=Math.max(0,r0);ty<=r1&&ty<LV.length;ty++)for(let tx=Math.floor((cx-m.width/2)/T);tx<=Math.floor((cx+m.width/2-1)/T);tx++){
+  const c=LV[ty][tx];if(!BRK[c])continue;LV[ty][tx]=' ';
+  for(let q=0;q<4;q++)TS.ft.push({k:'d',i:BRK[c],x:tx*T+(q&1)*15,y:ty*T+(q>>1)*15,sx:(q&1)*15,sy:(q>>1)*15,w:15,h:15,vx:((q&1)?1:-1)*(1+Math.random()*2.5),vy:-(3+Math.random()*4),kill:0})}}
 function traps(){
  if(LVL)return;
  const al=P.filter(ok),S=TS;
@@ -93,7 +100,7 @@ function traps(){
  if(!S.brk)for(const p of al)if(p.x+p.w>1470+T+2&&p.x<1470+3*T-2&&p.y+p.h>150){S.brk=1;for(let x=49;x<=51;x++)LV[4][x]=' ';S.ft.push({k:'b',x:1470,y:120,w:90,h:30,vy:0,kill:1});break}
  // fake floor over the pit: collapses as soon as somebody steps on or runs over it
  if(!S.flo)for(const p of al)if(p.x+p.w>2160+22&&p.x<2160+150-27&&p.y+p.h>330){S.flo=1;for(let x=72;x<=76;x++){LV[12][x]=' ';LV[13][x]=' '}S.ft.push({k:'f',x:2160,y:360,w:150,h:60,vy:0,kill:0});break}
- for(const f of S.ft){f.vy=Math.min(f.vy+1.2,16);f.y+=f.vy;if(f.kill)for(const p of al)if(!p.inv&&hit(p,f,2))die(p)}
+ for(const f of S.ft){f.vy=Math.min(f.vy+1.2,16);f.y+=f.vy;if(f.vx)f.x+=f.vx;if(f.kill)for(const p of al)if(!p.inv&&hit(p,f,2))die(p)}
  S.ft=S.ft.filter(f=>f.y<H+120);
  // rocket pipe: press down on it, sink, shake, blast off
  const pp=S.pipe;
@@ -125,6 +132,7 @@ function drawTraps(ox){const pp=TS.pipe;
    for(let r=1;r<4;r++){g.fillStyle='#00e600';g.fillRect(px+5,py+r*30,50,30);g.fillStyle='#000';g.fillRect(px+5,py+r*30,1,30);g.fillRect(px+54,py+r*30,1,30)}}}
  for(const f of TS.ft){const fx=Math.round(f.x-ox),fy=Math.round(f.y);
   if(f.k=='b')for(let i=0;i<3;i++)g.drawImage(bi.brick,fx+i*T,fy);
+  else if(f.k=='d')g.drawImage(bi[f.i],f.sx,f.sy,15,15,fx,fy,15,15);
   else for(let i=0;i<5;i++){g.drawImage(bi.g5,fx+i*T,fy);g.drawImage(bi.g6,fx+i*T,fy+T)}}
  for(const f of TS.fx){g.fillStyle='#fc0';g.strokeStyle='#000';g.lineWidth=1;g.beginPath();g.ellipse(Math.round(f.x-ox),Math.round(f.y),5,8,0,0,7);g.fill();g.stroke()}}
 
@@ -206,7 +214,7 @@ if(p.bub>0){const k=inp(p),sx=(k.r?1:0)-(k.l?1:0),sy=(k.gr?1:0)-(k.j?1:0);let tx
  if(p.bub>0&&--p.bub<=0)revive(p,'cd');
  continue}
 if(p.inv)p.inv--;
-if(p.frz){if(p.frz.k=='big'){p.frz.t++;p.vx=0;move(p,0,p.vy);p.vy=Math.min(p.vy+1,16);if(p.y>H+60||p.frz.t>=75)die(p,1)}continue}
+if(p.frz){if(p.frz.k=='big'){const f=p.frz;f.t++;p.vx=0;if(!f.s&&p.ground&&f.t>=15){f.s=1;sfx('koura')}if(f.s)breakFloor(p);move(p,0,p.vy);p.vy=Math.min(p.vy+1,16);if(p.y>H+60||f.t>=100)die(p,1)}continue}
 const k=inp(p);
 if(p.by){p.x=p.by.x+p.by.w/2-p.w/2;p.y=p.by.y-p.h;p.vx=p.vy=0;if(k.j&&!p.prevJ){p.by.held=null;p.by=null;p.vy=-10}p.prevJ=k.j;p.prevG=k.gr;continue}
 phys(p,k);
@@ -269,8 +277,9 @@ for(const p of ord){if(!p.joined||p.out||p.bub>0)continue;if(!p.dead&&p.inv&&(p.
  const mv=Math.abs(p.vx)>.5,alt=(performance.now()/(Math.abs(p.vx)>3?80:130)|0)%2;let f=0;if(p.dead||p.by)f=3;else if(p.held)f=!p.ground?5:(mv?4+alt:4);else if(!p.ground)f=2;else if(mv)f=alt;
  const im=cats[p.i][f]||cats[p.i][0];const sh=p.wt?Math.round(p.wt/3):0;p.wt&&p.wt--;
  g.save();if(p.frz&&p.frz.k=='pipe'){g.beginPath();g.rect(0,-20,W,TS.pipe.y+20);g.clip()}
- g.translate(Math.round(p.x+p.w/2-ox),Math.round(p.y+p.h));const pb=p.frz&&p.frz.k=='big'?1.7:1;g.scale(p.dir*pb,pb);
- g.drawImage(im,-(im.width>>1),-im.height+sh,im.width,im.height-sh);g.restore()}
+ g.translate(Math.round(p.x+p.w/2-ox),Math.round(p.y+p.h));const mu=p.frz&&p.frz.k=='big'?MUS[p.i]:0;
+ if(mu){const jx=p.frz.s?0:(p.frz.t%2?-1:1);g.drawImage(mu,-(mu.width>>1)+jx,-mu.height)}
+ else{g.scale(p.dir,1);g.drawImage(im,-(im.width>>1),-im.height+sh,im.width,im.height-sh)}g.restore()}
 for(const p of P){if(!p.joined||!(p.bub>0))continue;const cx=Math.round(p.x+15-ox),cy=Math.round(p.y+15+Math.sin(performance.now()/260+p.i)*3);
  const c3=cats[p.i][3],warn=p.bub<90&&((p.bub>>2)&1),bs=warn?ei.pop:ei.bubble;
  g.drawImage(c3,cx-(c3.width>>1),cy-(c3.height>>1)+1);g.drawImage(bs,cx-(bs.width>>1),cy-(bs.height>>1));
