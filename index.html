@@ -111,13 +111,18 @@ function shellHit(e,v){const tx=v>0?Math.floor((e.x+e.w+1)/T):Math.floor((e.x-1)
   else if(c=='?'){LV[ty][tx]='3';sfx('brockcoin')}
   else if('KSTMENR'.includes(c))hitBlock(c,tx,ty,e)}}
 function shellReveal(e){for(let ty=Math.floor(e.y/T);ty<=Math.floor((e.y+e.h-.01)/T);ty++)for(let tx=Math.floor(e.x/T);tx<=Math.floor((e.x+e.w-.01)/T);tx++){
- if(ty<0||ty>=LV.length)continue;const c=tile(tx,ty);
- if(c=='7'){LV[ty][tx]='3';sfx('hintBlock')}else if(c=='Z'){LV[ty][tx]='z';sfx('brockcoin')}else if(c=='W')hitBlock(c,tx,ty,e)}}
+ if(ty<0||ty>=LV.length)continue;const c=tile(tx,ty);let r=0;
+ if(c=='7'){LV[ty][tx]='3';sfx('hintBlock');r=1}else if(c=='Z'){LV[ty][tx]='z';sfx('brockcoin');r=1}else if(c=='W'){hitBlock(c,tx,ty,e);r=1}
+ // the revealed block is solid now: push the shell out to the side it came from and bounce it, never up on top of the block
+ if(r&&solid(LV[ty][tx])){const v=Math.abs(e.vx)||8;if(e.x+e.w/2<tx*T+T/2){e.x=tx*T-e.w;e.vx=-v}else{e.x=(tx+1)*T;e.vx=v}}}}
 function breakFloor(p,bw){
  const m={width:bw||MUS[p.i].width},cx=p.x+p.w/2,r0=Math.floor((p.y+p.h)/T),r1=Math.floor((p.y+p.h+Math.max(0,p.vy)+1)/T);
  for(let ty=Math.max(0,r0);ty<=r1&&ty<LV.length;ty++)for(let tx=Math.floor((cx-m.width/2)/T);tx<=Math.floor((cx+m.width/2-1)/T);tx++){
   const c=LV[ty][tx];if(!BRK[c])continue;LV[ty][tx]=' ';
   for(let q=0;q<4;q++)TS.ft.push({k:'d',i:BRK[c],x:tx*T+(q&1)*15,y:ty*T+(q>>1)*15,sx:(q&1)*15,sy:(q>>1)*15,w:15,h:15,vx:((q&1)?1:-1)*(1+Math.random()*2.5),vy:-(3+Math.random()*4),kill:0})}}
+function bigSmash(e){breakFloor(e,e.w);const x0=Math.floor((e.x+2)/T),x1=Math.floor((e.x+e.w-3)/T),y0=Math.floor((e.y+2)/T),y1=Math.floor((e.y+e.h-3)/T);let n=0;
+ for(let ty=Math.max(0,y0);ty<=Math.min(y1,LV.length-1);ty++)for(let tx=Math.max(0,x0);tx<=Math.min(x1,MAPW-1);tx++){const c=LV[ty][tx];if(BRK[c]||c=='?'||'MENKSYRz'.includes(c)){LV[ty][tx]=' ';crumbs(tx,ty,c);n++}}
+ if(n)sfx('brockbreak')}
 function hurtAll(e,m){for(const p of P)if(ok(p)&&!p.inv&&hit(p,e,m))die(p)}
 function hitBlock(c,tx,ty,p){
  if(c=='R'){LV[ty][tx]='3';sfx('hintBlock');EM.push(mk(15,{x:tx*T,y:ty*T,rest:0}))}
@@ -247,9 +252,10 @@ function enemies(){
   if(e.t>=10){specialEnemy(e);continue}
   if(e.rise>0){e.y-=1.8;e.rise--;continue} // pops out of its block without colliding with anything
   if(!P.some(p=>p.joined&&!p.out&&e.x-p.x>-600&&e.x-p.x<360))continue; // active near any player
-  if(e.big)breakFloor(e,60); // giant enemies smash straight through the floor
-  if(e.t!=2){const x0=e.x,sp=e.big?1.9:1.2;move(e,e.dir*sp,0);if(Math.abs(e.x-x0)<sp-.01)e.dir*=-1}
-  move(e,0,e.vy);e.vy=Math.min(e.vy+1,16);e.anim++;
+  if(e.big){bigSmash(e);e.x+=e.dir*1.9;e.y+=e.vy;e.vy=Math.min(e.vy+1,16);e.anim++} // giant enemies have no terrain hitbox: they just plough through and break whatever they touch
+ else{
+ if(e.t!=2){const x0=e.x,sp=1.2;move(e,e.dir*sp,0);if(Math.abs(e.x-x0)<sp-.01)e.dir*=-1}
+ move(e,0,e.vy);e.vy=Math.min(e.vy+1,16);e.anim++}
   if(e.y>H+80){e.gone=1;continue}
   if(e.t==2){ // koopa shell: stomp/touch kicks it, a sliding shell kills enemies and players, stomping it stops it
    if(e.grace>0)e.grace--;
@@ -265,7 +271,7 @@ function enemies(){
    const ox=Math.min(p.x+p.w,e.x+e.w-3)-Math.max(p.x,e.x+3),oy=Math.min(p.y+p.h,e.y+e.h)-Math.max(p.y,e.y+2);
    if(ox<=0||oy<=0)continue;
    if(e.big){if(!p.inv)die(p);continue}
-   if(p.vy>0&&p.y+p.h-e.y<20){p.y=e.y-p.h;p.vy=inp(p).j?-13:-9;p.jt=-1;stomp(e);break}
+   if(p.vy>0&&p.y+p.h-e.y<20&&e.t!=4){p.y=e.y-p.h;p.vy=inp(p).j?-13:-9;p.jt=-1;stomp(e);break}
    else if(!p.inv)die(p)}}
  EM=EM.filter(e=>!e.gone);pops=pops.filter(o=>--o.t>0)}
 function step(){
@@ -313,6 +319,11 @@ const al=J().filter(ok);
 if(al.length){const m=al.reduce((s,p)=>s+p.x,0)/al.length;cam+=(Math.max(0,Math.min(MW-W,m-W/2))-cam)*.15}
 const js=J();if(js.length&&js.every(p=>p.out||p.bub>0))winner=-2;else if(vs&&js.length>1&&js.filter(p=>!p.out).length==1)winner=js.find(p=>!p.out).i}
 function draw(){drawGame()} // replaced by the UI layer
+// Things that come out of a block or pipe (mushrooms, stars, the seal, fireballs, the crusher...) are drawn behind the tiles while they emerge.
+const behindTiles=e=>e.rise>0||e.t==10||e.t==13||e.t==15||(e.t==14&&e.ph!==1);
+function drawEM(ox,bh){for(const e of EM){if(e.gone||e.x-ox<-130||e.x-ox>W+30)continue;if(!!behindTiles(e)!=!!bh)continue;if(e.t>=10){drawSpecial(e,ox);continue}
+ const im=ei[e.t==0?'walk':e.t==1?'turtle':e.t==4?'zien':'shell'],dh=e.dead?Math.max(4,Math.round(im.height*.3)):im.height;
+ g.save();g.translate(Math.round(e.x+e.w/2-ox),Math.round(e.y+e.h));if(e.dir>0)g.scale(-1,1);const bs=e.big?2:1;g.drawImage(im,-(im.width*bs>>1),-dh*bs,im.width*bs,dh*bs);g.restore()}}
 function drawGame(){
 g.fillStyle=lvl==2?'#000':'#a0b4fa';g.fillRect(0,0,W,H);
 let viewCam=cam;
@@ -327,6 +338,10 @@ const ox=Math.round(viewCam);g.save();g.translate(0,WDY);
 // backgrounds (original haikei.png sprites)
 const BGN=['hill','grass','cloud','castle'];
 for(const [t,bx,by] of BG){const im=bi[BGN[t]];if(bx+im.width>ox&&bx<ox+W)g.drawImage(im,bx-ox,by)}
+// goal pole sits BEHIND the tiles so its foot disappears into the base block; things that pop out of blocks/pipes are drawn behind the tiles too
+{const gx=GOAL.x-ox;if(gx>-40&&gx<W){g.fillStyle='#fff';g.fillRect(gx+10,GOAL.y,10,GOAL.h-8);g.strokeStyle='#000';g.strokeRect(gx+10.5,GOAL.y+.5,9,GOAL.h-9);
+ g.fillStyle='#fafa00';g.beginPath();g.ellipse(gx+19,GOAL.y+5,5,5,0,0,7);g.fill();g.stroke()}}
+drawEM(ox,1);
 const TN={B:'brick','?':'q','3':'plain',X:'x',G:'g5',H:'g6',M:'q',E:'q',N:'q',K:'brick',S:'brick',Y:'plain',k:'brick',f:'g5',h:'g6',R:'q',F:'x',T:'q',z:'plain'};
 for(let y=0;y<14;y++)for(let x=Math.max(0,Math.floor(ox/T));x<=Math.min(MAPW-1,Math.floor((ox+W)/T));x++){const c=tile(x,y),px=x*T-ox,py=y*T;
  if(TN[c])g.drawImage(tb(TN[c]),px,py);
@@ -336,11 +351,7 @@ for(let y=0;y<14;y++)for(let x=Math.max(0,Math.floor(ox/T));x<=Math.min(MAPW-1,M
 drawTraps(ox);
 for(const c of CP)if(c.x+60>ox&&c.x<ox+W){g.drawImage(c.who.length?FL[c.who[0]]:bi.cp,c.x-ox,c.y);
  const f=c.who.slice(1);if(f.length){let fx=c.x-ox+2;g.drawImage(PLUS,fx,c.y-12);fx+=PLUS.width+3;for(const w of f){g.drawImage(MINI[w],fx,c.y-13);fx+=MINI[w].width+2}}}
-{const gx=GOAL.x-ox;if(gx>-40&&gx<W){g.fillStyle='#fff';g.fillRect(gx+10,GOAL.y,10,GOAL.h-8);g.strokeStyle='#000';g.strokeRect(gx+10.5,GOAL.y+.5,9,GOAL.h-9);
- g.fillStyle='#fafa00';g.beginPath();g.ellipse(gx+19,GOAL.y+5,5,5,0,0,7);g.fill();g.stroke()}}
-for(const e of EM){if(e.gone||e.x-ox<-130||e.x-ox>W+30)continue;if(e.t>=10){drawSpecial(e,ox);continue}
- const im=ei[e.t==0?'walk':e.t==1?'turtle':e.t==4?'zien':'shell'],dh=e.dead?Math.max(4,Math.round(im.height*.3)):im.height;
- g.save();g.translate(Math.round(e.x+e.w/2-ox),Math.round(e.y+e.h));if(e.dir>0)g.scale(-1,1);const bs=e.big?2:1;g.drawImage(im,-(im.width*bs>>1),-dh*bs,im.width*bs,dh*bs);g.restore()}
+drawEM(ox,0);
 const ord=[...P].sort((a,b)=>(a.by?1:0)-(b.by?1:0));
 for(const p of ord){if(!p.joined||p.out||p.bub>0)continue;if(!p.dead&&p.inv&&(p.inv>>2)%2)continue;if(p.frz&&p.frz.k=='pipe'&&p.frz.hid)continue;
  const mv=Math.abs(p.vx)>.5,alt=(performance.now()/(Math.abs(p.vx)>3?80:130)|0)%2;let f=0;if(p.dead||p.by)f=3;else if(p.held)f=!p.ground?5:(mv?4+alt:4);else if(!p.ground)f=2;else if(mv)f=alt;
