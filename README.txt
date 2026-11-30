@@ -1,4 +1,4 @@
-Syobon Party Online v1.7.10
+Syobon Party Online v1.8.0
 
 Run:   npm install && npm start   (then open http://localhost:3000)
 
@@ -84,3 +84,31 @@ v1.7.9: the 1-2 lifts are yellow like the original (they were orange).
 
 v1.7.10: online, every player uses the same keys no matter which slot they are in: A/D or Left/Right to move, W or Up to jump,
 S or Down to grab/pipe. (Slots used to have different key sets, which only made sense for local play.)
+
+v1.7.12
+  Hitting a "?" block, a hidden (kaizo) block or a coin brick pops the original coin sprite out of it.
+  Hidden blocks now use the same hit sound as a "?" block.
+  Bricks can be broken from below (not the ceiling bricks of 1-2). They shatter into the original round shards
+  (brown in 1-1, teal underground). Shell hits and the big mushroom use the same shards.
+  All music stops while any player is dead or in a bubble and comes back once everybody is alive again.
+
+v1.7.12: brick shards are twice as large (14px) with a 1px outline.
+
+v1.8.0 - template level
+  The host presses L in a match to cycle 1-1 -> 1-2 -> template level. The template level shows every object that can be
+  placed freely, labelled: all block letters, a pipe, stairs, and every enemy/item (kuribo, koopa, shell, crowned walker,
+  bear, cloud, crusher, invisible spike, spiked troll, giant mushroom, star, poison mushroom).
+  The object catalog (tile letters, enemy types and their options) is the comment block above `const LVL3` in index.html.
+  Not placeable yet because the code is tied to fixed coordinates: rocket pipe, falling bricks, fake floors, zones,
+  lifts, the falling ceiling, the exit pipe, the fire pipe.
+
+v1.8.1 - template level: added 3 more original enemies (ghost that can't be stomped, gun kuribo, caped dancer).
+v1.8.2 - template level: added defrag robot and small cat (harmless 1-3/1-4 props that flash when touched).
+v1.9.0 - template level: ported the real original enemy behavior: salmon (3), cannon jien (7), super boon (8), fire ball (9), flying fire (10), defrag-san grab+throw (6), morara (30), big cat (31), fire bars (87/88).
+v1.9.1 - fire bar balls drawn at 2x size (16px) with a 1px outline, hitbox matches.
+v1.9.2 - new block types from SyobonAction 1-3/1-4, all shown (and labelled) in the template level (host: press L until the template level):
+         o note block (bouncy: land on it), j jump pad (launches far higher than a jump), c shatter block (115: breaks into shards when stood on),
+         w P-block (116: hit it, a P-switch appears on top), Q P-switch (stand on it: bricks/blocks turn into collectable coins),
+         a fire-bar block (124: hit it and every fire bar grows 4 balls), i hint sign (300: hit from below for a message box).
+         Sprites cut from Syobon Action 2 (brock2.png/item.png), Pswitch sound added.
+v1.9.3 - block-hit pieces are the original 7x7 ovals; neighbouring tiles share one outline pixel (no more double 2px lines); camera follows faster.
