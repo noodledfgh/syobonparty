@@ -469,7 +469,7 @@ drawEM(ox,1);
 const TN={c:'plain',w:'brick',a:'plain',B:'brick','?':'q','3':'plain',X:'x',G:'g5',H:'g6',M:'q',E:'q',N:'q',K:'brick',S:'brick',Y:'plain',k:'brick',f:'g5',h:'g6',R:'q',F:'x',T:'q',z:'plain'};
 for(let y=0;y<14;y++)for(let x=Math.max(0,Math.floor(ox/T));x<=Math.min(MAPW-1,Math.floor((ox+W)/T));x++){const c=tile(x,y),px=x*T-ox,py=y*T;
  if(TN[c]){const im=tb(TN[c]),a=TN[tile(x-1,y)]?1:0,b=TN[tile(x,y-1)]?1:0; // neighbours share one outline pixel (the original tiles overlapped by 1px)
-  if(a||b)g.drawImage(im,a,b,30-a,30-b,px+a,py+b,30-a,30-b);else g.drawImage(im,px,py)}
+  g.drawImage(im,px-a,py-b)}
  else if(c=='o'){g.drawImage(NBK[TS.nh&&TS.nh[x+','+y]?'oo':'o'],px,py)}
  else if(c=='j'){g.drawImage(NBK.j,px+3,py+2+(TS.nh&&TS.nh[x+','+y]?4:0))}
  else if(c=='i'||c=='Q'){g.drawImage(NBK[c],px,py)}
