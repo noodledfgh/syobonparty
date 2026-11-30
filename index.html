@@ -42,7 +42,7 @@ let LV0=LV.map(r=>[...r]);let EM=[],pops=[];
 // Enemy types:  4 crowned walker | 13 fireball | 14 cat-bear | 15 crusher | 16 "?" ball | 17 invisible spike
 let lvl=1;
 const L1={rows:LV.map(r=>r.join('')),BG:BG,CP:CP.map(c=>({...c})),GOAL:GOAL,ES:ES};
-const LVL2={"rows": ["B   BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB BBBBBBBBBBBBBBBBBBBBBBBXXXXXXXXXBBBBBBBBBBBBBBBBBBBBBBBB            BBBBBBBBBBX BBBBBBBB", "B                                                                                   X                                              X BBBBBBBB", "B                                                                                   X                                              X BBBBBBBB", "B                                                                                   X                                              X BBBBBBBB", "B                         7                                                   M?T   X                                              X BBBBBBBB", "B                                                                                   X                                              X BBBBBBBB", "B                                                                                                                                LLX BBBBBBBB", "B                  7                                                             B    B                                    77777 LLX BBBBBBBB", "B      M??E         X7777X                       Z                               BXXXXBB              PP                 BBFFFFFBBBBBBBBBBBBB", "B                   X    X X                                            7       BBXXXXBBB             pp    B            BBFFFFFBBBBBBBBBBBBB", "B               X X X    X X X                        PP                       BBBXXXXBBBB      B     pp   BB            BBFFFFFBBBBBBBBBBBBB", "B 7           X X X X    X X X X       7              pp                      BBBBXXXXBBBBB    BBB    pp  BBB            BBFFFFFBBBBBBBBBBBBB", "GGfGGGGGGGGGGGGGGGGGGGGGfGGGGGGGGGGGGGGGGGG   GGG   GGGGGG  GG    GGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            BBFFFFFBBBBBBBBBBBBB", "HH HHHHHHHHHHHHHHHHHHHHH HHHHHHHHHHHHHHHHHH   HHH   HHHHHH  HH    HHHHHH   HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH            BB     BBBBBBBBBBBBB"], "BG": [], "CP": [{"x": 1830, "y": 186}], "GOAL": {"x": 1000000000.0, "y": 0, "h": 1}, "ES": [{"t": 0, "x": 300, "y": 330}, {"t": 0, "x": 360, "y": 330}, {"t": 0, "x": 660, "y": 330}, {"t": 1, "x": 960, "y": 330}, {"t": 0, "x": 1080, "y": 330}, {"t": 0, "x": 1110, "y": 330}, {"t": 0, "x": 1140, "y": 330}, {"t": 4, "x": 2520, "y": 210}]};
+const LVL2={"rows": ["B   BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB BBBBBBBBBBBBBBBBBBBBBBBXXXXXXXXXBBBBBBBBBBBBBBBBBBBBBBBB            BBBBBBBBBBX BBBBBBBB", "B                                                                                   X                                              X BBBBBBBB", "B                                                                                   X                                              X BBBBBBBB", "B                                                                                   X                                              X BBBBBBBB", "B                         7                                                   M?T   X                                              X BBBBBBBB", "B                                                                                   X                                              X BBBBBBBB", "B                                                                                                                                LLX BBBBBBBB", "B                  7                                                             B    B                                    77777 LLX BBBBBBBB", "B      M??E         X7777X                       Z                               BXXXXBB              PP                 BBFFFFFBBBBBBBBBBBBB", "B                   X    X X                                            7       BBXXXXBBB             pp    B            BBFFFFFBBBBBBBBBBBBB", "B               X X X    X X X                        PP                       BBBXXXXBBBB      B     pp   BB            BBFFFFFBBBBBBBBBBBBB", "B 7           X X X X    X X X X       7              pp                      BBBBXXXXBBBBB    BBB    pp  BBB            BBFFFFFBBBBBBBBBBBBB", "GGfGGGGGGGGGGGGGGGGGGGGGfGGGGGGGGGGGGGGGGGG   GGG   GGGGGG  GG    GGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            BBFFFFFBBBBBBBBBBBBB", "HH HHHHHHHHHHHHHHHHHHHHH HHHHHHHHHHHHHHHHHH   HHH   HHHHHH  HH    HHHHHH   HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH            BB     BBBBBBBBBBBBB"], "BG": [], "CP": [{"x": 1830, "y": 300}], "GOAL": {"x": 1000000000.0, "y": 0, "h": 1}, "ES": [{"t": 0, "x": 300, "y": 330}, {"t": 0, "x": 360, "y": 330}, {"t": 0, "x": 660, "y": 330}, {"t": 1, "x": 960, "y": 330}, {"t": 0, "x": 1080, "y": 330}, {"t": 0, "x": 1110, "y": 330}, {"t": 0, "x": 1140, "y": 330}, {"t": 4, "x": 2520, "y": 210}]};
 const ETD2={"zien": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACEAAAAjCAYAAAAaLGNkAAABiUlEQVR4XuWXYW7DIAyFw7Qj5f4n6J1SGfHYi2NjB7ao0t6fNg3Yn40NdNvWdaya+Fo0cLxe1cISSAQxMg6ALQAJAUcQHKU21AEgBySVKUC4tGJcObgAOCCjTIm/7lMgrIjdSBuQKwDrcRRIfceBfasotn23s7LvfWKVPFuCAx6PsV4ApRm6kPNEGGTHx2GvYCkw+SPLebNVB7sQUMaxJwbSIAyBwixWevGbRO1FPhLmyadlH3JbVCbNOrfEIJwFEUP0bADgKfXueEKSjVYnp+q9lnJdhXPlo8CijsjWDRVs9a9r4gLwF9KwqeWIIozeR3K740kxxCNLAbXs1eL7uEyktl9L1nlxRx+RiXR3jKJd7Q6GKKWUYXFazhhOvmeBeOe8tRw6GxbATH2kIbwIcR7gPZ0PaWkIWZL0ZO55zMssiT7EPI9ubcCJ5WwGYGqz0ulnZYtSa5T7X9/GrbuEKCqAurfPRgjp+8OdTJwyPQMTOe+QN1uhX7miW1ZTyn5qkCPv/+uKzX+uN57B7upMoPV4AAAAAElFTkSuQmCC", "fire": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAAxklEQVR4XuWX0Q2AIAxE0ZUcypkcypk0ECS0tkiVgw9f/DKa550ayuSMHM4flMn5w0bVDUS2LXfDupNzNQ9SFCehJCux7o9yVRykVmFObEFLfxO/TqmhpJ/F678k5WyL+EES8ed6DSQxVCqklqtGwORBDE2r0C8xY5y4a83Zex6XGPEB1/BDcVg92HoKI1swfli1r7Vr3ZF+VbOBIImhqYUphCSGyhnYmasw8EGnzNJ83X6ufhhrL5rvJGp2EfEXttFq7zSME+98Q8fgs+jzAAAAAElFTkSuQmCC", "bear": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAA3CAYAAACLgIOTAAACG0lEQVR4Xu2ZYW6DMAxGy7Qbbfcr19guy+Q0ASfYsb84sP3Yk6quKIEX4xiLPR5/kAV02tj4y+YiJ9627XBaljTVOx+a+wZG6ha8UtVKiRw1fjs14LnvE5feCnpv7YkZUkmG51tKtmXxRFEkJNWKcATJ7niOJ8SnnBgl79hdTtvBoUih9CLLsXbfqb6U1VrQOO/YFktqh1/AuhgyVsItdQVarXNL8XywcgMZKwEluiXTKwkI7kjdCRSpqsC9ugSxSBaQyCIlYZF2Gh2jC5aL8u1fjtO3NDfx/RkO/LauK9WrnVeA6t/tsVzgqnHb18fxO/9N8yBDkmmFCvlklQw/JkkmuNgr1JgUoyvHRRE0ITPRKVIk93w+oSjfgRoAfpvUWyZAY8uCI3TFRoUiYkiquOhF6tYmr0Vr8qzHzLSuU2KkS7hUqHkUVbVKi5QopD42DNoutD1PGzGpTqlCIw/Y8pwkvIsyiydyMgvvoqxET/Bu4A4kKbFd8a6ypdvCKPTq1PTcanbcTluvrOI5VayTn5WHlVPirZwASfBPhSWVF2cFdC7I1faqO5r0BevVpCdS+7msd5yR9wccRCqXLLmlZqsP5yEipT6grduBgkghhKIVlupEaVgsLGUwJBaScubSScx6Bx+SAoAiFpKyVjyKV2pGv+6OlldK5YpohaWuICzl3IEQ3i5B+6dQam2gKx7vo9R5oyfkncM/v8YPUGie8JaddcoAAAAASUVORK5CYII=", "mimic": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAABb0lEQVR4XsWWAW6DMAxFzbQbwZngTHAmcqZOP6upcWwnQbA9qUJNq3z72yQeiOhF/8A3NNd1/1PpZZnoixW3LeXPU+j9c8Y9IFrNFccO4XkeXX0pto9E4zxS2lJ+gkEE4wWh969mDNHXeg5KigL+HevTMjU54ApzlshQwqJanL/vb/Fa0x7NZYFM2FYgxaJ1HayFKazt1TVlonWIW43IFML4c2SvZ7u1HombGV+xF2WwyuHh1viKvbrhIk7Csraye3vs5cwZz24z49bu9ey11jWFsGXXE7YXwrKxmLtslzze1brmzJCPWnEfWw2mscqhX6VDYEnF2X26j73NdcS9tne9x3d1dURhNWi5CnXjWY5NyR6rXKtRc9TmalcDT5QJr0WI99oOZNAe7iDAnY6JQs6/tcOklilTHX1+bf8MePbM9SlL6+BXFQZyMzhALPR+topJDmGeqaNpUwfRg94/bK4naZqr70A7mQ+QOzbu5QeOnHIlfe4J5gAAAABJRU5ErkJggg==", "ball": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAABB0lEQVR4XsWX4Q0DIQiF9dKNukaHcqiu0ZlsuCspcoqIcvcl/tTHg4gYwygp5NOWFOLoMQ/VBir2qu4og1EEIkeKgnWxNu8QeuJtYRAdFaSAONBwfxa2umzRcF+vccdpfpYljR+hYsdZmTvfikAV6QVREMK1n8oC0fAXHhCloFtRHFyza1g69oSJH8IKt4glrTWuc8y4TTiOpLkGpl68UryxpBCnHM/UW/dICKidrqoxNhIrU6meYdt7KL4k3pAHw+zYWlvELDwLtszr0v3DdJ3o/VWnnA0E9Fn0c12ZQvgg4CfO8J25hIHPd8oU5uv1c7XgkqL7evR+ErTzKX4RgE6YsujvdBtfE61R1brjXUIAAAAASUVORK5CYII=", "ubrick": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAAYElEQVR4XmNkYGD4zzAAgAVsZ1oawupZs1D5pABi9c6axcBEirnUBKMW0w2MvKBmHDz5GBcgNo9iA+h6R/MxPcFodqIbGK0W6QZGXqoeMB+P1k50AwMWx6MW0w0MWHYCANAyHTtfuDrVAAAAAElFTkSuQmCC", "uq": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAAtUlEQVR4Xu2XAQqAIAxFMzqSZ+pQnck7FasmIiv4mzqCHkhE4OtvDipMF/t9HUUIJE1pHSU8iXGbZjbSDa1e1Ptn8WgWFvYud71/FiPULdG8NFxqkpKIFx8WFEjM0hJOix5MSNwSWIwmewIWt8JNDI2TNDZceunZG6bEln5DiSXQpIw6sTTTCGqxle+Jtb0199iKW6lV41TOr7bkbondxKpSa8tb4pb4/67uRn0u6N+JGP7TdgCIdzpJKddI3gAAAABJRU5ErkJggg==", "uplain": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAAYElEQVR4Xu2XMQ7AIAzECOpbeVQ+CwIqKmUGM/S8IDHEwlOwNKnvSWE2pKVQwol7ysvoPi6OEeZ/Yphn+U7nDvOvvVhiDKXGUGoMpcZQagylxvhzau3Vuwl7df87Xfm0Nb0AEg3XITwJAAAAAElFTkSuQmCC", "ux": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAAtElEQVR4Xu3X3QqAIAwF4IyetYfqZYuZpOXcDv6sizoXBUF9THOim87s4W4V5y50XW3QbfPO7K+EhgdDQ0Yo8IQt8ASNFY/GH2gOj6icQXm4J15Ay3APXEBluAVXUMqiLp+apQb0BB1O/3gkYD+I69g4P2yWf6jN8r2hxjsX2JHQ6DDQ8LMA78hzDHyADbCxlOFaNN1UhOnh4VYUwHO4F6rgd7g3KuARHoUW8NeOMARTzA9tB2RkRj/EZUSbAAAAAElFTkSuQmCC", "ug5": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAAp0lEQVR4Xu2XSw6AIAwFwXhWDsVlNVUaIgb64WcMs3HHtA08wZqbI3xHYe0lda6d0HtDrue92doZZSzxMNao2wBHiqDPqCEXCPlOVaaGkPcTA7lEXMlVDecHEeizqxn8QCwYMzC5Y0bEFRF2GzvGlKktQEBMLkwZlHPvYYpugXdkpgWkcAsiyGd1IWcfKAuR72oQoUwp/cBxmoB81I2YJoa3EzD80XYCeG8lp3J8fcEAAAAASUVORK5CYII=", "ug6": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAAj0lEQVR4Xu2XQQ6AIAwEwfhWHtXPSkp7wMRDC5uSmM6Fk4xusxhqER5do6h1SFvbExIV1x5E5dozrnNMfI935qg8fI3Guoc+K+LdGS/scSzqFIfxg6itdVJwX8yVdMilxygs8tcBgsR4GOGidpLiMHBRO6rE4MSWKk1kj8PAzdhJisPARG38I83w3YkJv7R16Q4bQRsiIlsAAAAASUVORK5CYII=", "mimicbig": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADEAAAAwCAYAAAC4wJK5AAAClUlEQVR4Xu2aW3KDMAxF7U53BGsKa0rWFNZERwaRiyPLsg1T8jg/aV1CdPWyTOrcl8CU8MNe61l+sle8AK0ipmkKDo+9vte6iVYRp6BFBHubfsBo7LVupkXEafCVlqzeRrz3HJXmdefstn1cJFJ9/2iy2fJbYsH1ei+5vJlh6E33sIjYROB2G8ONL5fO9AGl1NxfEzH3zbl9hqItQfJiZSTZiUkDJBEb42O0CKDh98657tK58TaG1+AISI+UoPj+4MSkGBShGp+DBEzXbYqhgBDV5e+03g99UWQ0MSgihMv7WTG/KQd7nzyPsIBYCP9+X4QQJWkmiZH2CRLjqQasdUAe5tQh0HBtPRZuAewKdtJ7tM0uKyZOobgGGG2dhFhaqWQ8o4mgtArjhZRa9MFaCqVSS1rXhGjGayJU45GaFKJUk1IuBTgx2CVd19ydalIoLnYLWnfCdMrWAIO1gF2oJIU4Ioy1NqTINHUnaxdKpZC0nkOqEW3s2OwbMVJKHJla0O6fxo/q7oRFzeyVWshLdae4RhhLd8LQqOMGeQTHA6m4LSkXt1fGD+PT+BE+Y5mi1+se0/Rqe1V3aulCqZSzctruVIJUI5aTzrpLxtOmZfyOi15KuX6UJ1lMp0O6E0GiKJdruxOREoA1sAhYp9YYqcWaZycsytKNj0AHpLB0p+bZiVOMTmo4neU2vlwEYg492TFzaj0eschn7EfqlZzmEEmMNHZUHVO5RhiKjGOjl9dawxGpwItnJ+tzoVqDU/fXupMmYq3b5QfxQHI0mvGMRcSGo578McL9s3tZ9gLgXyJhecRfIoI51XcTxFt8P1EjIjxYE9rebuulzaJGxFtBtSE9C9pr3czHR4LY6/83mtr3NxJn4Q8jXnwyrsig4gAAAABJRU5ErkJggg=="};
 const ET2={};for(const k in ETD2)ET2[k]=img(ETD2[k]);ei.zien=ET2.zien;
 const UB={brick:ET2.ubrick,q:ET2.uq,plain:ET2.uplain,x:ET2.ux,g5:ET2.ug5,g6:ET2.ug6};
@@ -60,12 +60,12 @@ function special2(e){
  else if(e.t==17){if(near)hurtAll(e,2)}
  else if(e.t==18){if(!e.st){for(const p of P)if(ok(p)&&!p.inv&&hit(p,e,-2)){e.st=1;sfx('koura');break}}if(e.st)hurtAll({x:e.x-10,y:e.y-9,w:49,h:48},4)}}
 function traps2(){
- const al=P.filter(ok),S=TS;
+ const al=P.filter(ok),S=TS,al2=al.concat(EM.filter(e=>e.t==2&&e.vx&&!e.gone));
  // fake floor tiles: they drop the moment somebody runs over them
- for(const [tx,ty] of [[2,12],[24,12]])if(LV[ty][tx]=='f')for(const p of al)if(p.x+p.w>tx*T+20&&p.x<tx*T+10&&p.y+p.h>ty*T-30){LV[ty][tx]=' ';S.ft.push({k:'t',tn:'g5',n:1,m:1,x:tx*T,y:ty*T,w:T,h:T,vy:0,kill:0});break}
+ for(const [tx,ty] of [[2,12],[24,12]])if(LV[ty][tx]=='f')for(const p of al2)if(p.x+p.w>tx*T+20&&p.x<tx*T+10&&p.y+p.h>ty*T-30){LV[ty][tx]=' ';S.ft.push({k:'t',tn:'g5',n:1,m:1,x:tx*T,y:ty*T,w:T,h:T,vy:0,kill:0});break}
  // fake "?" block: hit it from below and a block crashes down
  // big fake bridge
- if(!S.big)for(const p of al)if(p.x+p.w>3690+20&&p.x<3840-25&&p.y+p.h>210){S.big=1;for(let y=8;y<=12;y++)for(let x=123;x<=127;x++)LV[y][x]=' ';S.ft.push({k:'t',tn:'x',n:5,m:5,x:3690,y:240,w:150,h:150,vy:0,kill:0});break}
+ if(!S.big)for(const p of al2)if(p.x+p.w>3690+20&&p.x<3840-25&&p.y+p.h>210){S.big=1;for(let y=8;y<=12;y++)for(let x=123;x<=127;x++)LV[y][x]=' ';S.ft.push({k:'t',tn:'x',n:5,m:5,x:3690,y:240,w:150,h:150,vy:0,kill:0});break}
  // ceiling that falls: piece A (cols 69-74), then B (66-68), then the big C above
  if(!S.ca)for(const p of al)if(p.x+p.w>69*T+6&&p.x<75*T-6&&p.y+p.h>45){S.ca=1;for(let x=69;x<=74;x++)LV[0][x]=' ';S.ft.push({k:'t',tn:'brick',n:6,m:1,x:69*T,y:0,w:6*T,h:T,vy:0,kill:1,id:'A'});break}
  const fa=S.ft.find(f=>f.id=='A'),fb=S.ft.find(f=>f.id=='B');
@@ -76,7 +76,7 @@ function traps2(){
  S.ft=S.ft.filter(f=>f.y<(f.id=='A'||f.id=='B'?700:H+120));
  // kaizo block: once revealed, it crumbles the moment somebody stands on it
  const SH=S.sh||(S.sh=[]);
- for(const p of al){const ty=Math.floor((p.y+p.h+.5)/T);for(let tx=Math.floor(p.x/T);tx<=Math.floor((p.x+p.w-.01)/T);tx++)if(LV[ty]&&LV[ty][tx]=='z'&&Math.abs(p.y+p.h-ty*T)<=1.5){LV[ty][tx]=' ';sfx('brockbreak');[[-3,-10],[3,-10],[-2.4,-14],[2.4,-14]].forEach(([vx,vy],q)=>SH.push({x:tx*T+(q%2)*15,y:ty*T+(q>>1)*15,q,vx,vy}))}}
+ for(const p of al2){const ty=Math.floor((p.y+p.h+.5)/T);for(let tx=Math.floor(p.x/T);tx<=Math.floor((p.x+p.w-.01)/T);tx++)if(LV[ty]&&LV[ty][tx]=='z'&&Math.abs(p.y+p.h-ty*T)<=1.5){LV[ty][tx]=' ';sfx('brockbreak');[[-3,-10],[3,-10],[-2.4,-14],[2.4,-14]].forEach(([vx,vy],q)=>SH.push({x:tx*T+(q%2)*15,y:ty*T+(q>>1)*15,q,vx,vy}))}}
  for(const s of SH){s.vy+=1;s.x+=s.vx;s.y+=s.vy}S.sh=SH.filter(s=>s.y<H+40);
  // trigger zones in the pits
  for(const z of ZN2){if(S.z[z.k])continue;for(const p of al)if(p.x+p.w>z.x&&p.x<z.x+z.w&&p.y+p.h>=z.minY+30){S.z[z.k]=1;sfx('koura');
@@ -104,6 +104,15 @@ TS=newTS();
 const hit=(p,e,m)=>Math.min(p.x+p.w,e.x+e.w-m)-Math.max(p.x,e.x+m)>0&&Math.min(p.y+p.h,e.y+e.h-m)-Math.max(p.y,e.y+m)>0;
 // Muscle cat (giant mushroom): after a short flex he smashes through whatever floor is under him.
 const BRK={G:'g5',H:'g6',B:'brick','3':'plain',k:'brick',f:'g5',h:'g6'}; // breakable tiles -> sprite used for the crumbs
+function crumbs(tx,ty,c){for(let q=0;q<4;q++)TS.ft.push({k:'d',i:BRK[c]||'brick',x:tx*T+(q&1)*15,y:ty*T+(q>>1)*15,sx:(q&1)*15,sy:(q>>1)*15,w:15,h:15,vx:((q&1)?1:-1)*(1+Math.random()*2.5),vy:-(3+Math.random()*4),kill:0})}
+function shellHit(e,v){const tx=v>0?Math.floor((e.x+e.w+1)/T):Math.floor((e.x-1)/T);
+ for(let ty=Math.floor(e.y/T);ty<=Math.floor((e.y+e.h-.01)/T);ty++){const c=tile(tx,ty);if(ty<0||ty>=LV.length||tx<0||tx>=MAPW)continue;
+  if(c=='B'){LV[ty][tx]=' ';crumbs(tx,ty,c);sfx('brockbreak')}
+  else if(c=='?'){LV[ty][tx]='3';sfx('brockcoin')}
+  else if('KSTMENR'.includes(c))hitBlock(c,tx,ty,e)}}
+function shellReveal(e){for(let ty=Math.floor(e.y/T);ty<=Math.floor((e.y+e.h-.01)/T);ty++)for(let tx=Math.floor(e.x/T);tx<=Math.floor((e.x+e.w-.01)/T);tx++){
+ if(ty<0||ty>=LV.length)continue;const c=tile(tx,ty);
+ if(c=='7'){LV[ty][tx]='3';sfx('hintBlock')}else if(c=='Z'){LV[ty][tx]='z';sfx('brockcoin')}else if(c=='W')hitBlock(c,tx,ty,e)}}
 function breakFloor(p,bw){
  const m={width:bw||MUS[p.i].width},cx=p.x+p.w/2,r0=Math.floor((p.y+p.h)/T),r1=Math.floor((p.y+p.h+Math.max(0,p.vy)+1)/T);
  for(let ty=Math.max(0,r0);ty<=r1&&ty<LV.length;ty++)for(let tx=Math.floor((cx-m.width/2)/T);tx<=Math.floor((cx+m.width/2-1)/T);tx++){
@@ -112,11 +121,11 @@ function breakFloor(p,bw){
 function hurtAll(e,m){for(const p of P)if(ok(p)&&!p.inv&&hit(p,e,m))die(p)}
 function hitBlock(c,tx,ty,p){
  if(c=='R'){LV[ty][tx]='3';sfx('hintBlock');EM.push(mk(15,{x:tx*T,y:ty*T,rest:0}))}
- else if(c=='M'){LV[ty][tx]='3';sfx('brockkinoko');EM.push(mk(20,{x:tx*T,y:ty*T,rise:17,hop:0}))}
+ else if(c=='M'){LV[ty][tx]='3';sfx('brockkinoko');EM.push(mk(20,{x:tx*T,y:ty*T,rise:17,hop:0,dir:1}))}
  else if(c=='E'){LV[ty][tx]='3';sfx('brockkinoko');EM.push(mk(0,{x:tx*T,y:ty*T,rise:17}))}
  else if(c=='N'){LV[ty][tx]='3';sfx('brockkinoko')}
  else if(c=='K'){LV[ty][tx]='3';TS.coin.push({x:tx,y:ty,n:0,hp:2})}
- else if(c=='S'||c=='T'){LV[ty][tx]='3';sfx('brockkinoko');EM.push(mk(21,{x:tx*T,y:ty*T,rise:17,hop:0}))}
+ else if(c=='S'||c=='T'){LV[ty][tx]='3';sfx('brockkinoko');EM.push(mk(21,{x:tx*T,y:ty*T,rise:17,hop:0,dir:1}))}
  else if(c=='W'){LV[ty][tx]='Y';TS.fac.push({x:tx,y:ty,hp:15})}}
 function specialEnemy(e){
  if(e.t>=13&&e.t<=18){special2(e);return}
@@ -142,14 +151,14 @@ function fireZone(i){const z=ZN[i];sfx('koura');
  else EM.push(mk(11,{x:z.x+93,y:36,w:120,h:15,vx:-16}))}
 function traps(){lvl==2?traps2():traps1()}
 function traps1(){
- const al=P.filter(ok),S=TS;
+ const al=P.filter(ok),S=TS,al2=al.concat(EM.filter(e=>e.t==2&&e.vx&&!e.gone));
  // dodging "?" block: hops out of reach while somebody jumps at it
  const d=S.dodge;
  if(d.y>1&&LV[d.y][d.x]=='?')for(const p of al)if(p.vy<=0&&p.x+p.w>d.x*T+2&&p.x<d.x*T+T-2&&p.y>d.y*T-24&&p.y<d.y*T+46&&LV[d.y-1][d.x]==' '){LV[d.y][d.x]=' ';LV[--d.y][d.x]='?';break}
  // falling bricks: they drop when somebody walks underneath
- if(!S.brk)for(const p of al)if(p.x+p.w>1470+T+2&&p.x<1470+3*T-2&&p.y+p.h>150){S.brk=1;for(let x=49;x<=51;x++)LV[4][x]=' ';S.ft.push({k:'b',x:1470,y:120,w:90,h:30,vy:0,kill:1});break}
+ if(!S.brk)for(const p of al2)if(p.x+p.w>1470+T+2&&p.x<1470+3*T-2&&p.y+p.h>150){S.brk=1;for(let x=49;x<=51;x++)LV[4][x]=' ';S.ft.push({k:'b',x:1470,y:120,w:90,h:30,vy:0,kill:1});break}
  // fake floor over the pit: collapses as soon as somebody steps on or runs over it
- if(!S.flo)for(const p of al)if(p.x+p.w>2160+22&&p.x<2160+150-27&&p.y+p.h>330){S.flo=1;for(let x=72;x<=76;x++){LV[12][x]=' ';LV[13][x]=' '}S.ft.push({k:'f',x:2160,y:360,w:150,h:60,vy:0,kill:0});break}
+ if(!S.flo)for(const p of al2)if(p.x+p.w>2160+22&&p.x<2160+150-27&&p.y+p.h>330){S.flo=1;for(let x=72;x<=76;x++){LV[12][x]=' ';LV[13][x]=' '}S.ft.push({k:'f',x:2160,y:360,w:150,h:60,vy:0,kill:0});break}
  for(const f of S.ft){f.vy=Math.min(f.vy+1.2,16);f.y+=f.vy;if(f.vx)f.x+=f.vx;if(f.kill)for(const p of al)if(!p.inv&&hit(p,f,2))die(p)}
  S.ft=S.ft.filter(f=>f.y<H+120);
  // rocket pipe: press down on it, sink, shake, blast off
@@ -166,7 +175,7 @@ function traps1(){
  for(let i=0;i<5;i++){if(S.z[i])continue;const z=ZN[i];
   for(const p of al)if(p.x+p.w>z.x+2&&p.x<z.x+z.w-2&&p.y+p.h>z.y&&p.y<z.y+z.h+2){S.z[i]=1;fireZone(i);break}}
  // poison-mushroom factory
- for(const f of S.fac)if(P.some(p=>ok(p)&&Math.abs(p.x-f.x*T)<500)&&++f.hp>=16){f.hp=0;if(EM.filter(e=>e.t==22&&!e.gone).length<12){sfx('brockkinoko');EM.push(mk(22,{x:f.x*T,y:f.y*T,rise:17,hop:0}))}}
+ for(const f of S.fac)if(P.some(p=>ok(p)&&Math.abs(p.x-f.x*T)<500)&&++f.hp>=16){f.hp=0;if(EM.filter(e=>e.t==22&&!e.gone).length<12){sfx('brockkinoko');EM.push(mk(22,{x:f.x*T,y:f.y*T,rise:17,hop:0,dir:1}))}}
  // coin factory
  for(const c of S.coin)if(c.n<20&&++c.hp>=3){c.hp=0;c.n++;sfx('brockcoin');S.fx.push({x:c.x*T+15,y:c.y*T,vy:-8,t:16})}
  for(const f of S.fx){f.y+=f.vy;f.vy+=.9;f.t--}
@@ -244,7 +253,7 @@ function enemies(){
   if(e.y>H+80){e.gone=1;continue}
   if(e.t==2){ // koopa shell: stomp/touch kicks it, a sliding shell kills enemies and players, stomping it stops it
    if(e.grace>0)e.grace--;
-   if(e.vx){const x0=e.x;move(e,e.vx,0);if(Math.abs(e.x-x0)<Math.abs(e.vx)-.01){e.vx=-e.vx;sfx('humi')}
+   if(e.vx){const x0=e.x,v0=e.vx;move(e,v0,0);e.vx=v0;if(Math.abs(e.x-x0)<Math.abs(v0)-.01){shellHit(e,v0);e.vx=-v0;sfx('humi')}shellReveal(e);
     for(const o of EM)if(o!==e&&!o.dead&&!o.gone&&!o.big&&(o.t==0||o.t==1||o.t==4)&&hit(o,e,0)){o.dead=8;sfx('koura')}}
    for(const p of P){if(!ok(p)||!hit(p,e,1))continue;
     const side=p.x+p.w/2<e.x+e.w/2?1:-1;
