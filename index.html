@@ -71,7 +71,7 @@ function traps2(){
  const fa=S.ft.find(f=>f.id=='A'),fb=S.ft.find(f=>f.id=='B');
  if(S.ca&&!S.cb&&fa&&fa.y>=250&&al.some(p=>p.x<fa.x)){S.cb=1;for(let x=66;x<=68;x++)LV[0][x]=' ';S.ft.push({k:'t',tn:'brick',n:3,m:1,x:66*T,y:0,w:3*T,h:T,vy:0,kill:1,id:'B'})}
  if(S.cb&&!S.cc&&fb&&fb.y>=480&&al.length){S.cc=1;S.ft.push({k:'t',tn:'brick',n:9,m:1,x:66*T,y:-90,w:9*T,h:T,vy:0,kill:1,id:'C'})}
- for(const f of S.ft){f.vy=Math.min(f.vy+1.2,16);f.y+=f.vy;if(f.kill)for(const p of al)if(!p.inv&&hit(p,f,2))die(p)}
+ for(const f of S.ft){f.vy=Math.min(f.vy+1.2,16);f.y+=f.vy;if(f.vx)f.x+=f.vx;if(f.kill)for(const p of al)if(!p.inv&&hit(p,f,2))die(p)}
  // note: A/B must survive being off-screen until B has dropped past 480
  S.ft=S.ft.filter(f=>f.y<(f.id=='A'||f.id=='B'?700:H+120));
  // kaizo block: once revealed, it crumbles the moment somebody stands on it
@@ -102,11 +102,18 @@ let TS;
 function newTS(){return{pipe:lvl==2?{st:2,t:0,pl:-1,x:0,y:-999,sx:0,zz:1}:{st:0,t:0,pl:-1,x:PIPE0.x,y:PIPE0.y,sx:0,zz:1},z:[0,0,0,0,0],fac:[],coin:[],ft:[],fx:[],sh:[],dodge:{x:8,y:8},brk:0,flo:0,lf:lvl==2?newLifts():[],fire:24,ft2:0,big:0,ca:0,cb:0,cc:0}}
 TS=newTS();
 const hit=(p,e,m)=>Math.min(p.x+p.w,e.x+e.w-m)-Math.max(p.x,e.x+m)>0&&Math.min(p.y+p.h,e.y+e.h-m)-Math.max(p.y,e.y+m)>0;
+// Muscle cat (giant mushroom): after a short flex he smashes through whatever floor is under him.
+const BRK={G:'g5',H:'g6',B:'brick','3':'plain',k:'brick',f:'g5',h:'g6'}; // breakable tiles -> sprite used for the crumbs
+function breakFloor(p,bw){
+ const m={width:bw||MUS[p.i].width},cx=p.x+p.w/2,r0=Math.floor((p.y+p.h)/T),r1=Math.floor((p.y+p.h+Math.max(0,p.vy)+1)/T);
+ for(let ty=Math.max(0,r0);ty<=r1&&ty<LV.length;ty++)for(let tx=Math.floor((cx-m.width/2)/T);tx<=Math.floor((cx+m.width/2-1)/T);tx++){
+  const c=LV[ty][tx];if(!BRK[c])continue;LV[ty][tx]=' ';
+  for(let q=0;q<4;q++)TS.ft.push({k:'d',i:BRK[c],x:tx*T+(q&1)*15,y:ty*T+(q>>1)*15,sx:(q&1)*15,sy:(q>>1)*15,w:15,h:15,vx:((q&1)?1:-1)*(1+Math.random()*2.5),vy:-(3+Math.random()*4),kill:0})}}
 function hurtAll(e,m){for(const p of P)if(ok(p)&&!p.inv&&hit(p,e,m))die(p)}
 function hitBlock(c,tx,ty,p){
  if(c=='R'){LV[ty][tx]='3';sfx('hintBlock');EM.push(mk(15,{x:tx*T,y:ty*T,rest:0}))}
  else if(c=='M'){LV[ty][tx]='3';sfx('brockkinoko');EM.push(mk(20,{x:tx*T,y:ty*T,rise:17,hop:0}))}
- else if(c=='E'){LV[ty][tx]='3';sfx('brockkinoko');EM.push(mk(0,{x:tx*T,y:(ty-1)*T-2,vy:-7}))}
+ else if(c=='E'){LV[ty][tx]='3';sfx('brockkinoko');EM.push(mk(0,{x:tx*T,y:ty*T,rise:17}))}
  else if(c=='N'){LV[ty][tx]='3';sfx('brockkinoko')}
  else if(c=='K'){LV[ty][tx]='3';TS.coin.push({x:tx,y:ty,n:0,hp:2})}
  else if(c=='S'||c=='T'){LV[ty][tx]='3';sfx('brockkinoko');EM.push(mk(21,{x:tx*T,y:ty*T,rise:17,hop:0}))}
@@ -118,7 +125,7 @@ function specialEnemy(e){
  else if(e.t==11){e.x+=e.vx;if(!P.some(p=>p.joined&&!p.out&&e.x-p.x>-700)){e.gone=1;return}hurtAll(e,0)}
  else if(e.t==12){if(near)hurtAll(e,4)}
  else{
-  if(e.rise>0){e.y-=1.8;if(--e.rise==0){e.vy=-12;e.hop=7}return}
+  if(e.rise>0){e.y-=1.8;if(--e.rise==0){e.vy=-4;e.hop=0}return}
   if(!near)return;
   const sp=e.t==20?1:2,want=e.dir*sp+(e.hop||0),x0=e.x;move(e,want,0);
   if(Math.abs(e.x-x0)<Math.abs(want)-.01&&!e.hop)e.dir*=-1;if(e.hop>0)e.hop=Math.max(0,e.hop-1);
@@ -143,7 +150,7 @@ function traps1(){
  if(!S.brk)for(const p of al)if(p.x+p.w>1470+T+2&&p.x<1470+3*T-2&&p.y+p.h>150){S.brk=1;for(let x=49;x<=51;x++)LV[4][x]=' ';S.ft.push({k:'b',x:1470,y:120,w:90,h:30,vy:0,kill:1});break}
  // fake floor over the pit: collapses as soon as somebody steps on or runs over it
  if(!S.flo)for(const p of al)if(p.x+p.w>2160+22&&p.x<2160+150-27&&p.y+p.h>330){S.flo=1;for(let x=72;x<=76;x++){LV[12][x]=' ';LV[13][x]=' '}S.ft.push({k:'f',x:2160,y:360,w:150,h:60,vy:0,kill:0});break}
- for(const f of S.ft){f.vy=Math.min(f.vy+1.2,16);f.y+=f.vy;if(f.kill)for(const p of al)if(!p.inv&&hit(p,f,2))die(p)}
+ for(const f of S.ft){f.vy=Math.min(f.vy+1.2,16);f.y+=f.vy;if(f.vx)f.x+=f.vx;if(f.kill)for(const p of al)if(!p.inv&&hit(p,f,2))die(p)}
  S.ft=S.ft.filter(f=>f.y<H+120);
  // rocket pipe: press down on it, sink, shake, blast off
  const pp=S.pipe;
@@ -175,7 +182,8 @@ function drawTraps(ox){const pp=TS.pipe;
   if(px>-70&&px<W+10){g.fillStyle='#00e600';g.fillRect(px,py,60,30);g.strokeStyle='#000';g.lineWidth=1;g.strokeRect(px+.5,py+.5,59,29);
    for(let r=1;r<4;r++){g.fillStyle='#00e600';g.fillRect(px+5,py+r*30,50,30);g.fillStyle='#000';g.fillRect(px+5,py+r*30,1,30);g.fillRect(px+54,py+r*30,1,30)}}}
  for(const f of TS.ft){const fx=Math.round(f.x-ox),fy=Math.round(f.y);
-  if(f.tn){for(let i=0;i<f.n;i++)for(let j=0;j<f.m;j++)g.drawImage(tb(f.tn),fx+i*T,fy+j*T)}
+  if(f.k=='d')g.drawImage(tb(f.i),f.sx,f.sy,15,15,fx,fy,15,15);
+  else if(f.tn){for(let i=0;i<f.n;i++)for(let j=0;j<f.m;j++)g.drawImage(tb(f.tn),fx+i*T,fy+j*T)}
   else if(f.k=='b')for(let i=0;i<3;i++)g.drawImage(bi.brick,fx+i*T,fy);
   else for(let i=0;i<5;i++){g.drawImage(bi.g5,fx+i*T,fy);g.drawImage(bi.g6,fx+i*T,fy+T)}}
  for(const L of TS.lf||[]){const lx=Math.round(L.x-ox),ly=Math.round(L.y);if(lx>-100&&lx<W+10){g.fillStyle='#c8821e';g.fillRect(lx,ly,L.w,L.h);g.fillStyle='#ffd27a';g.fillRect(lx,ly,L.w,3);g.strokeStyle='#000';g.lineWidth=1;g.strokeRect(lx+.5,ly+.5,L.w-1,L.h-1)}}
@@ -223,16 +231,27 @@ function phys(p,k){const d=k.l?-1:k.r?1:0;
  if(k.j&&p.jt==8&&p.vy>=-9){const s=Math.abs(p.vx);p.vy=s>=6?-JMAX:s>=2?-14:-13}
  if(p.jt>=0)p.jt--;
  if(k.j&&!p.prevJ&&p.ground){move(p,0,-4);p.vy=-12;p.jt=10;sfx('jump')}}
-function stomp(e){sfx('humi');if(e.t==1){sfx('koura');e.t=2;e.y+=13;e.h=30;e.shell=90}else e.dead=8}
+function stomp(e){sfx('humi');if(e.t==1){sfx('koura');e.t=2;e.y+=13;e.h=30;e.shell=0;e.vx=0;e.grace=0}else e.dead=8}
 function enemies(){
  for(const e of EM){
   if(e.dead){if(--e.dead<=0)e.gone=1;continue}
   if(e.t>=10){specialEnemy(e);continue}
+  if(e.rise>0){e.y-=1.8;e.rise--;continue} // pops out of its block without colliding with anything
   if(!P.some(p=>p.joined&&!p.out&&e.x-p.x>-600&&e.x-p.x<360))continue; // active near any player
+  if(e.big)breakFloor(e,60); // giant enemies smash straight through the floor
   if(e.t!=2){const x0=e.x,sp=e.big?1.9:1.2;move(e,e.dir*sp,0);if(Math.abs(e.x-x0)<sp-.01)e.dir*=-1}
   move(e,0,e.vy);e.vy=Math.min(e.vy+1,16);e.anim++;
   if(e.y>H+80){e.gone=1;continue}
-  if(e.t==2){if(--e.shell<=0)e.gone=1;continue}
+  if(e.t==2){ // koopa shell: stomp/touch kicks it, a sliding shell kills enemies and players, stomping it stops it
+   if(e.grace>0)e.grace--;
+   if(e.vx){const x0=e.x;move(e,e.vx,0);if(Math.abs(e.x-x0)<Math.abs(e.vx)-.01){e.vx=-e.vx;sfx('humi')}
+    for(const o of EM)if(o!==e&&!o.dead&&!o.gone&&!o.big&&(o.t==0||o.t==1||o.t==4)&&hit(o,e,0)){o.dead=8;sfx('koura')}}
+   for(const p of P){if(!ok(p)||!hit(p,e,1))continue;
+    const side=p.x+p.w/2<e.x+e.w/2?1:-1;
+    if(p.vy>0&&p.y+p.h-e.y<20){p.y=e.y-p.h;p.vy=inp(p).j?-13:-9;p.jt=-1;sfx('humi');if(e.vx)e.vx=0;else{e.vx=side*8;e.grace=6}break}
+    if(!e.vx){e.vx=side*8;e.grace=6;sfx('koura')}
+    else if(!e.grace&&!p.inv)die(p)}
+   continue}
   for(const p of P){if(!ok(p))continue;
    const ox=Math.min(p.x+p.w,e.x+e.w-3)-Math.max(p.x,e.x+3),oy=Math.min(p.y+p.h,e.y+e.h)-Math.max(p.y,e.y+2);
    if(ox<=0||oy<=0)continue;
@@ -256,7 +275,7 @@ if(p.bub>0){const k=inp(p),sx=(k.r?1:0)-(k.l?1:0),sy=(k.gr?1:0)-(k.j?1:0);let tx
  if(p.bub>0&&--p.bub<=0)revive(p,'cd');
  continue}
 if(p.inv)p.inv--;
-if(p.frz){if(p.frz.k=='big'){p.frz.t++;p.vx=0;move(p,0,p.vy);p.vy=Math.min(p.vy+1,16);if(p.y>H+60||p.frz.t>=75)die(p,1)}continue}
+if(p.frz){if(p.frz.k=='big'){const f=p.frz;f.t++;p.vx=0;if(!f.s&&p.ground&&f.t>=15){f.s=1;sfx('koura')}if(f.s)breakFloor(p);move(p,0,p.vy);p.vy=Math.min(p.vy+1,16);if(p.y>H+60||f.t>=100)die(p,1)}continue}
 const k=inp(p);
 if(p.by){p.x=p.by.x+p.by.w/2-p.w/2;p.y=p.by.y-p.h;p.vx=p.vy=0;if(k.j&&!p.prevJ){p.by.held=null;p.by=null;p.vy=-10}p.prevJ=k.j;p.prevG=k.gr;continue}
 phys(p,k);
@@ -312,14 +331,15 @@ for(const c of CP)if(c.x+60>ox&&c.x<ox+W){g.drawImage(c.who.length?FL[c.who[0]]:
  g.fillStyle='#fafa00';g.beginPath();g.ellipse(gx+19,GOAL.y+5,5,5,0,0,7);g.fill();g.stroke()}}
 for(const e of EM){if(e.gone||e.x-ox<-130||e.x-ox>W+30)continue;if(e.t>=10){drawSpecial(e,ox);continue}
  const im=ei[e.t==0?'walk':e.t==1?'turtle':e.t==4?'zien':'shell'],dh=e.dead?Math.max(4,Math.round(im.height*.3)):im.height;
- g.save();g.translate(Math.round(e.x+e.w/2-ox),Math.round(e.y+e.h));if((e.anim>>3)&1)g.scale(-1,1);const bs=e.big?2:1;g.drawImage(im,-(im.width*bs>>1),-dh*bs,im.width*bs,dh*bs);g.restore()}
+ g.save();g.translate(Math.round(e.x+e.w/2-ox),Math.round(e.y+e.h));if(e.dir>0)g.scale(-1,1);const bs=e.big?2:1;g.drawImage(im,-(im.width*bs>>1),-dh*bs,im.width*bs,dh*bs);g.restore()}
 const ord=[...P].sort((a,b)=>(a.by?1:0)-(b.by?1:0));
 for(const p of ord){if(!p.joined||p.out||p.bub>0)continue;if(!p.dead&&p.inv&&(p.inv>>2)%2)continue;if(p.frz&&p.frz.k=='pipe'&&p.frz.hid)continue;
  const mv=Math.abs(p.vx)>.5,alt=(performance.now()/(Math.abs(p.vx)>3?80:130)|0)%2;let f=0;if(p.dead||p.by)f=3;else if(p.held)f=!p.ground?5:(mv?4+alt:4);else if(!p.ground)f=2;else if(mv)f=alt;
  const im=cats[p.i][f]||cats[p.i][0];const sh=p.wt?Math.round(p.wt/3):0;p.wt&&p.wt--;
  g.save();if(p.frz&&p.frz.k=='pipe'){g.beginPath();g.rect(0,-20,W,TS.pipe.y+20);g.clip()}
- g.translate(Math.round(p.x+p.w/2-ox),Math.round(p.y+p.h));const pb=p.frz&&p.frz.k=='big'?1.7:1;g.scale(p.dir*pb,pb);
- g.drawImage(im,-(im.width>>1),-im.height+sh,im.width,im.height-sh);g.restore()}
+ g.translate(Math.round(p.x+p.w/2-ox),Math.round(p.y+p.h));const mu=p.frz&&p.frz.k=='big'?MUS[p.i]:0;
+ if(mu){const jx=p.frz.s?0:(p.frz.t%2?-1:1);g.drawImage(mu,-(mu.width>>1)+jx,-mu.height)}
+ else{g.scale(p.dir,1);g.drawImage(im,-(im.width>>1),-im.height+sh,im.width,im.height-sh)}g.restore()}
 for(const p of P){if(!p.joined||!(p.bub>0))continue;const cx=Math.round(p.x+15-ox),cy=Math.round(p.y+15+Math.sin(performance.now()/260+p.i)*3);
  const c3=cats[p.i][3],warn=p.bub<90&&((p.bub>>2)&1),bs=warn?ei.pop:ei.bubble;
  g.drawImage(c3,cx-(c3.width>>1),cy-(c3.height>>1)+1);g.drawImage(bs,cx-(bs.width>>1),cy-(bs.height>>1));
