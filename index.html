@@ -921,9 +921,14 @@ addEventListener('keydown', e => {                   // capture phase: runs befo
     e.stopImmediatePropagation(); if (e.repeat) return;
     if (UI.leaveArm > 0) uiLeave(); else UI.leaveArm = 45; return;
   }
-  if (e.code !== 'Enter' && e.code !== 'KeyC' && e.code !== 'KeyL') return;
+  if (e.code !== 'Enter' && e.code !== 'KeyC' && e.code !== 'KeyL' && e.code !== 'ArrowLeft' && e.code !== 'ArrowRight') return;
+  // The host uses Left/Right to select levels while a game is running.
+  // Other players keep their normal Arrow-key movement controls.
+  if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !(net.host && net.started)) return;
   e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat || !net.active) return;
   if (e.code === 'Enter') { if (winner === -1) openChat(); else if (net.host) { if (winner >= 0) loadLevel(lvl === 1 ? 2 : 1); uiRestart(); } }
+  else if (e.code === 'ArrowLeft' && net.host && net.started) { loadLevel(lvl === 1 ? 3 : lvl - 1); uiRestart(); }
+  else if (e.code === 'ArrowRight' && net.host && net.started) { loadLevel(lvl % 3 + 1); uiRestart(); }
   else if (e.code === 'KeyL') { if (net.host && net.started) { loadLevel(lvl % 3 + 1); uiRestart(); } }
   else if (net.host) { vs = !vs; uiRestart(); }
 }, true);
