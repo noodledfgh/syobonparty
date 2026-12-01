@@ -119,3 +119,9 @@ v1.9.5 - host can press R in a match to send everybody back to the room screen. 
          (arrow keys / A D / click the arrows next to the stage name: 1-1, 1-2, 1-3, TEST); everybody sees the chosen stage. Ready flags reset on return.
 v1.9.6 - new lettering sheet: digits, symbols (. , : ; ( ) { } [ ] # ^ > ~ < * / ? + -) and capital letters in the outlined, black and big-digit fonts.
          Chat accepts the new symbols; hint boxes keep capitals. Glyph tables live in assets/ui/meta.json (font1/font2) and the embedded UIM/UIDATA.
+v1.9.7 - room code and stage name in the room/join screens use the outlined big digits/letters from the new sheet.
+v1.9.8 - level 1-3 reworked from screenshots of the original: the "?" block at the start gives a deadly fire flower, the green "?" orb drops the floor, rains stars and sinks a brick;
+         lift 1 snaps in half, lift 2 falls, the green lift launches you left into a block with hidden spikes; P-switch turns EVERYTHING (ground included) into coins;
+         standing on the kaizo block at x74 makes the hint sign shoot a laser and fly left; the pipe at x65 (stand on it + down) leads to a room of spike enemies (exit pipe at its right end);
+         the crowned enemy jumps when you jump; the jump pad throws you into space (death); shatter blocks look like bricks; tall green-capped pillar; trees in the background.
+         Hint 1 now reads "? are essential".
