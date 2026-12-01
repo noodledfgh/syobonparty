@@ -111,4 +111,11 @@ v1.9.2 - new block types from SyobonAction 1-3/1-4, all shown (and labelled) in 
          w P-block (116: hit it, a P-switch appears on top), Q P-switch (stand on it: bricks/blocks turn into collectable coins),
          a fire-bar block (124: hit it and every fire bar grows 4 balls), i hint sign (300: hit from below for a message box).
          Sprites cut from Syobon Action 2 (brock2.png/item.png), Pswitch sound added.
-v1.9.3 - block-hit pieces are the original 7x7 ovals; neighbouring tiles share one outline pixel (no more double 2px lines); camera follows faster.
+v1.9.3 - block-hit pieces are the original 7x7 ovals; neighbouring tiles share one outline pixel (no more double 2px lines, no gaps); camera follows faster.
+v1.9.4 - level 1-3 added (real stage layout ported from the original: pit gaps, wall + P-block, note blocks in the pit, shatter blocks over a gap,
+         hint signs, hidden blocks, jump pad, lifts, enemies, checkpoints, goal). Host: L cycles 1-1 -> 1-2 -> 1-3 -> template level; after a win Enter
+         goes 1-1 -> 1-2 -> 1-3 -> 1-1. Not ported yet: the ground traps (falling walls / pole cannon), enemy-spawn blocks (101), the "block mimic".
+v1.9.5 - host can press R in a match to send everybody back to the room screen. In the room screen the host picks the stage with the left/right arrows
+         (arrow keys / A D / click the arrows next to the stage name: 1-1, 1-2, 1-3, TEST); everybody sees the chosen stage. Ready flags reset on return.
+v1.9.6 - new lettering sheet: digits, symbols (. , : ; ( ) { } [ ] # ^ > ~ < * / ? + -) and capital letters in the outlined, black and big-digit fonts.
+         Chat accepts the new symbols; hint boxes keep capitals. Glyph tables live in assets/ui/meta.json (font1/font2) and the embedded UIM/UIDATA.

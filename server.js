@@ -173,6 +173,7 @@ wss.on('connection', socket => {
           clients: new Map(),
           ready: new Map(),
           started: false,
+          stage: 1,
           state: null,
           chatHistory: []
         };
@@ -213,7 +214,7 @@ wss.on('connection', socket => {
         socket.slot = slot;
         room.clients.set(slot, socket);
         const players = roomPlayers(room);
-        send(socket, { type: 'joined', code, slot, isHost: false, started: room.started, players, chatHistory: room.chatHistory.slice(-25) });
+        send(socket, { type: 'joined', code, slot, isHost: false, started: room.started, stage: room.stage, players, chatHistory: room.chatHistory.slice(-25) });
         tellRoom(room, { type: 'playerJoined', slot, players }, socket);
         tellRoom(room, { type: 'roomRoster', players });
         if (room.state) send(socket, { type: 'state', state: room.state });
@@ -227,6 +228,25 @@ wss.on('connection', socket => {
         room.ready.set(socket.slot, message.ready === true);
         tellRoom(room, { type: 'roomRoster', players: roomPlayers(room) });
         maybeStart(room);
+        break;
+      }
+
+      case 'stage': {
+        const room = socket.room;
+        if (!room || socket !== room.host || room.started || ![1, 2, 3, 4].includes(message.stage)) break;
+        room.stage = message.stage;
+        tellRoom(room, { type: 'stage', stage: room.stage }, socket);
+        break;
+      }
+
+      // The host sends everybody back to the room screen (ready flags reset, stage can be changed again).
+      case 'toLobby': {
+        const room = socket.room;
+        if (!room || socket !== room.host || !room.started) break;
+        room.started = false; room.state = null; room.ready.clear();
+        if ([1, 2, 3, 4].includes(message.stage)) room.stage = message.stage;
+        tellRoom(room, { type: 'lobby', stage: room.stage, players: roomPlayers(room) });
+        updateRoomLists();
         break;
       }
 
@@ -270,7 +290,7 @@ wss.on('connection', socket => {
 
       case 'state': {
         const room = socket.room;
-        if (!room || socket !== room.host || !message.state || typeof message.state !== 'object') break;
+        if (!room || !room.started || socket !== room.host || !message.state || typeof message.state !== 'object') break;
         // Keep the last valid host snapshot for players who join mid-game.
         const serialized = JSON.stringify(message.state);
         if (serialized.length > 100 * 1024) break;
