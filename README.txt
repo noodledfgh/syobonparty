@@ -127,3 +127,8 @@ v1.9.8 - level 1-3 reworked from screenshots of the original: the "?" block at t
          Hint 1 now reads "? are essential".
 v1.9.9 - the slanted glyph in the lettering sheet is '!' (not '/'): chat and hint boxes now use ! ; '/' is no longer available.
 v1.9.10 - fixed broken ground (muscle cat) and the 1-3 orb's dropping floor just sitting there: falling pieces were never stepped in 1-3/template; added the missing yellow platform at x95 (width 180) from the original 1-3.
+v1.9.11 - 1-3: ground under/around the green '?' orb restored (cols 9-11); it drops with the rest when you grab the orb.
+v1.9.12 - 1-3: only the 3 ground tiles under the orb fall when you grab it (rest of the ground stays).
+v1.9.13 - removed the light-cyan background from the fire flower, P-switch, spring and note blocks (and the fire flower's grey base line).
+v1.10.0 - template slot (stage 3) now supports platforms (lifts) and hint signs from level data, used by the new standalone level editor (see ../level-editor/).
+v1.11.0 - NEW stage 1-4 (castle): your editor level with grey castle blocks, dark sky, animated lava that kills (original message included). Order: 1-1 -> 1-2 -> 1-3 -> 1-4 -> 1-1 (host Enter after a win); L key cycles 1-1,1-2,1-3,1-4,template.
