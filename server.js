@@ -233,7 +233,7 @@ wss.on('connection', socket => {
 
       case 'stage': {
         const room = socket.room;
-        if (!room || socket !== room.host || room.started || ![1, 2, 3, 4].includes(message.stage)) break;
+        if (!room || socket !== room.host || room.started || ![1, 2, 3, 4, 5].includes(message.stage)) break;
         room.stage = message.stage;
         tellRoom(room, { type: 'stage', stage: room.stage }, socket);
         break;
@@ -244,7 +244,7 @@ wss.on('connection', socket => {
         const room = socket.room;
         if (!room || socket !== room.host || !room.started) break;
         room.started = false; room.state = null; room.ready.clear();
-        if ([1, 2, 3, 4].includes(message.stage)) room.stage = message.stage;
+        if ([1, 2, 3, 4, 5].includes(message.stage)) room.stage = message.stage;
         tellRoom(room, { type: 'lobby', stage: room.stage, players: roomPlayers(room) });
         updateRoomLists();
         break;
