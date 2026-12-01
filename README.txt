@@ -133,3 +133,4 @@ v1.9.13 - removed the light-cyan background from the fire flower, P-switch, spri
 v1.10.0 - template slot (stage 3) now supports platforms (lifts) and hint signs from level data, used by the new standalone level editor (see ../level-editor/).
 v1.11.0 - NEW stage 1-4 (castle): your editor level with grey castle blocks, dark sky, animated lava that kills (original message included). Order: 1-1 -> 1-2 -> 1-3 -> 1-4 -> 1-1 (host Enter after a win); L key cycles 1-1,1-2,1-3,1-4,template.
 v1.11.1 - 1-4 added to the room stage selector (client list + server accepts stage 5).
+v1.11.2 - 1-4: castle blocks re-cut with the original 33px sheet grid, lava now the original red wave sprite (90x40 tiles, behind blocks, kills when you reach y380).
