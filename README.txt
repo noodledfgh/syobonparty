@@ -125,3 +125,5 @@ v1.9.8 - level 1-3 reworked from screenshots of the original: the "?" block at t
          standing on the kaizo block at x74 makes the hint sign shoot a laser and fly left; the pipe at x65 (stand on it + down) leads to a room of spike enemies (exit pipe at its right end);
          the crowned enemy jumps when you jump; the jump pad throws you into space (death); shatter blocks look like bricks; tall green-capped pillar; trees in the background.
          Hint 1 now reads "? are essential".
+v1.9.9 - the slanted glyph in the lettering sheet is '!' (not '/'): chat and hint boxes now use ! ; '/' is no longer available.
+v1.9.10 - fixed broken ground (muscle cat) and the 1-3 orb's dropping floor just sitting there: falling pieces were never stepped in 1-3/template; added the missing yellow platform at x95 (width 180) from the original 1-3.
