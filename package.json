@@ -1,6 +1,6 @@
 {
   "name": "syobon-party-online",
-  "version": "1.12.0",
+  "version": "1.12.1",
   "private": true,
   "description": "Syobon Party online multiplayer with canvas-drawn title, room lobby and HUD",
   "main": "server.js",

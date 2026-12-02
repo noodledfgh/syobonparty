@@ -1,4 +1,4 @@
-Syobon Party Online v1.8.0
+Syobon Party Online v1.12.1
 
 Run:   npm install && npm start   (then open http://localhost:3000)
 
@@ -135,3 +135,11 @@ v1.11.0 - NEW stage 1-4 (castle): your editor level with grey castle blocks, dar
 v1.11.1 - 1-4 added to the room stage selector (client list + server accepts stage 5).
 v1.11.2 - 1-4: castle blocks re-cut with the original 33px sheet grid, lava now the original red wave sprite (90x40 tiles, behind blocks, kills when you reach y380).
 v1.12.0 - troll batch 1: trigger zones (salmon/fire balls/zien/fake cat/kuribo rain) + falling castle-block strips + fake cat enemy (type 5). In the template level and in the editor (Zones tool).
+v1.12.1 - troll batch 2, ported from the real stage 1-4 (SyobonAction ProgramStage.cs). Level 1-4 now has:
+         ground 105: the two stepping blocks over the first long pit slide apart (one tile each) when you land on them;
+         ground 51 (xtype 3): 3 castle blocks fall on you at x 2010 (only when you are down at floor level);
+         ground 102 (xtype 12, "3 stars"): 3 fire balls jump out of the pit at x 3030 when you reach x 3010;
+         ground 51 (xtype 10): 6 castle blocks fall when you ride the lift under them (x 3660);
+         enemy 86 "Nyassun" x2 (new type 86, sprite from omake.png): hangs there, drops straight down when you walk under it, kills on touch.
+         The 9 placeholder crushers in the level data were removed (they fell and vanished at level start). Zones can now take mx / minY (drop) and k:'squeeze' (mv:[[col,row,dir],..]).
+         Not ported: ground 52 (a hidden floor tile that falls), the ON-OFF blocks (130/114), ground 102 xtype 20/30 (camera reset / clear trigger; the goal already covers it).
