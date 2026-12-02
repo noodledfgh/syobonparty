@@ -1,4 +1,4 @@
-Syobon Party Online v1.12.1
+Syobon Party Online v1.12.3
 
 Run:   npm install && npm start   (then open http://localhost:3000)
 
@@ -143,3 +143,6 @@ v1.12.1 - troll batch 2, ported from the real stage 1-4 (SyobonAction ProgramSta
          enemy 86 "Nyassun" x2 (new type 86, sprite from omake.png): hangs there, drops straight down when you walk under it, kills on touch.
          The 9 placeholder crushers in the level data were removed (they fell and vanished at level start). Zones can now take mx / minY (drop) and k:'squeeze' (mv:[[col,row,dir],..]).
          Not ported: ground 52 (a hidden floor tile that falls), the ON-OFF blocks (130/114), ground 102 xtype 20/30 (camera reset / clear trigger; the goal already covers it).
+v1.12.2 - Nyassun (enemy 86) now breaks every block it falls through (bricks, ?, hard/castle blocks, trap blocks; the bottom two floor rows stay) with the usual shards and sound.
+         The fire-bar block ('a') now uses the original ON-OFF block art (ON before you hit it, OFF afterwards) instead of a plain block / used block; the OFF state is a new solid tile 'D'.
+v1.12.3 - 1-4: the killer cloud is invisible now (still deadly, like the original); the 3 static fire balls near x 3060-3120 are gone; the jump pad launches you higher (-30 instead of -24) so you land on top of the roof blocks (x 3330+) instead of falling short.
